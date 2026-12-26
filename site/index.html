@@ -631,6 +631,12 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
               <div style="flex:1"><label for="ctKey">키</label><input id="ctKey" list="keyList" maxlength="6"></div>
               <button class="btn pri">추가</button>
             </form>
+            <details id="ctBulk" style="margin-top:10px"><summary class="sm" style="cursor:pointer;font-weight:600">여러 곡 한꺼번에 넣기</summary>
+              <p class="mut sm" style="margin:6px 0">한 줄에 한 곡씩 적으면 그 순서대로 들어가요. 앞의 ‘1.’ 같은 번호는 빼고, 저장해 둔 찬양이면 악보도 자동으로 붙어요. 키는 제목 뒤에 (G)처럼 적어요.</p>
+              <textarea id="ctBulkT" rows="6" placeholder="1. 315 내주되신주를&#10;2. 거룩하신하나님 (G)&#10;3. 284 오랫동안모든&#10;4. 197 은혜가풍성한하나님은" autocomplete="off"></textarea>
+              <p class="sm" id="ctBulkP" style="margin:6px 0"></p>
+              <div class="row"><button type="button" class="btn pri" id="ctBulkAdd">뒤에 붙이기</button><button type="button" class="btn" id="ctBulkRep" hidden>이 순서로 바꾸기</button></div>
+            </details>
             <datalist id="songList"></datalist>
             <div id="ctSongs" style="margin-top:8px"></div>
           </div>
@@ -1640,6 +1646,18 @@ $('#sgForm').addEventListener('submit',e=>{e.preventDefault();const title=$('#sf
 /* conti */
 let pendingSong=null,pendingConti=null;
 $('#ctDate').value=addD(today(),(7-pd(today()).getDay())%7);
+function parseBulk(t){return String(t||'').split(/\n+/).map(l=>{let x=l.trim().replace(/^[-•·*▶▷]+\s*/,'').replace(/^\d{1,2}\s*[.)．]\s*/,'').trim();let key='';
+  const m=x.match(/\s*[(\[]\s*([A-Ga-g][#b♭♯]?m?)\s*[)\]]\s*$/);if(m){key=m[1][0].toUpperCase()+m[1].slice(1);x=x.slice(0,m.index).trim()}return x?{t:x,key,hit:songs().find(s=>sameSong(s.d.title,x))}:null}).filter(Boolean)}
+function rBulkPrev(){const L=parseBulk($('#ctBulkT').value),c=D[selCt];$('#ctBulkRep').hidden=!(c?.songs||[]).length;
+  $('#ctBulkP').innerHTML=L.length?`<b>${L.length}곡</b>`+L.map((x,i)=>`<span style="display:block">${i+1}. ${esc(x.hit?x.hit.d.title:x.t)}${x.key?` (${esc(x.key)})`:''}${x.hit?((x.hit.d.scores||[]).filter(blobUrl).length?' <span style="color:var(--ok)">✓악보</span>':' <span class="mut">악보 없음</span>'):' <span style="color:var(--gink)">새 곡</span>'}</span>`).join(''):''}
+function bulkConti(replace){const c=D[selCt];if(!c)return;const L=parseBulk($('#ctBulkT').value);if(!L.length)return toast('곡 제목을 한 줄에 하나씩 적어 주세요');
+  let nw=0;const add=L.map(x=>{let sid=x.hit?.id;if(!sid){sid=uid('sg_');put(sid,{title:x.t,key:x.key,tags:[],yt:[],links:[],scores:[],created:Date.now(),updated:Date.now()});nw++}return{sid,key:x.key||D[sid].key||''}});
+  const old=c;put(selCt,{...c,songs:[...(replace?[]:(c.songs||[])),...add],updated:Date.now()});$('#ctBulkT').value='';rBulkPrev();$('#ctBulk').open=false;
+  const id=selCt;toast(`${add.length}곡을 ${replace?'이 순서로 바꿨어요':'넣었어요'}${nw?` (새 곡 ${nw}개는 찬양 목록에도 저장)`:''}`,()=>put(id,old))}
+$('#ctBulkT').addEventListener('input',rBulkPrev);
+$('#ctBulkAdd').addEventListener('click',()=>bulkConti(false));
+$('#ctBulkRep').addEventListener('click',()=>bulkConti(true));
+$('#ctBulk').addEventListener('toggle',rBulkPrev);
 function addToConti(sid,key){const c=D[selCt];if(!c||!D[sid])return;put(selCt,{...c,songs:[...(c.songs||[]),{sid,key:key||D[sid].key||''}],updated:Date.now()});toast(`‘${D[sid].title}’을 콘티에 넣었어요`)}
 function slotsOf(c){const sl=[],miss=[];(c.songs||[]).forEach((x,i)=>{const s=D[x.sid];if(!s)return;const sc=(s.scores||[]).filter(blobUrl);if(!sc.length)miss.push(s.title);sc.forEach((p,k)=>sl.push({n:i+1,sid:x.sid,pid:p.id||p.url,top:+p.top||0,title:s.title,key:x.key||s.key||'',url:blobUrl(p),part:sc.length>1?`${k+1}/${sc.length}`:''}))});return{sl,miss}}
 function rConti(){

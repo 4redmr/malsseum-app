@@ -363,7 +363,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
     <div class="brand">말씀 동행</div>
     <span id="sync">준비 중</span>
     <nav id="nav" aria-label="메뉴">
-      <a href="#memory">암송</a><a href="#home" data-g="read">읽기</a><a href="#notes">묵상노트</a><a href="#worship">찬양</a><a href="#library">서재</a><a href="#prayer">기도</a><a href="#quiz" data-g="more">더보기</a>
+      <a href="#home" data-g="read">읽기</a><a href="#memory">암송</a><a href="#notes">묵상노트</a><a href="#worship">찬양</a><a href="#library">서재</a><a href="#prayer">기도</a><a href="#quiz" data-g="more">더보기</a>
     </nav>
   </div>
   <nav id="subnav" class="subnav" aria-label="세부 메뉴" hidden></nav>
@@ -1140,10 +1140,10 @@ function stats(){
 
 /* ---------- views ---------- */
 const VIEWS=['home','together','plan','bible','notes','worship','library','memory','prayer','quiz','ask','data'];
-let view='memory';
+let view='home';
 const GROUPS={read:[['home','오늘'],['plan','읽기표'],['bible','66권']],more:[['quiz','퀴즈'],['data','설정·백업']]};
 function route(){
-  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'memory';
+  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'home';
   $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   const g=Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===view));
   if(g)$('#nav a[data-g="'+g+'"]').setAttribute('href','#'+view);

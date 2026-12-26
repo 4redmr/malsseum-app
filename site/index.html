@@ -328,7 +328,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .ctl[aria-pressed=true]{background:var(--pan);border:2px solid var(--wine2)}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;margin-top:14px}
 .a4{aspect-ratio:297/210;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2)}.a4 img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
-.crs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:13px}.crw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.crw>span:first-child{flex-basis:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crw b{min-width:30px;text-align:center}
+.crs{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:6px;font-size:11.5px}.crw{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.crw>span:first-child{flex-basis:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crw .cg{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.crw b{min-width:26px;text-align:center;font-weight:600}.crw .btn.mini{min-height:26px;min-width:26px;padding:0 6px;font-size:13px;line-height:1}
 .a4 .hdr{position:absolute;top:.6%;right:.8%}
 .a4 .hdr{display:flex;justify-content:space-between;color:#999;font-size:8px;line-height:1}
 .a4 .sl{display:flex;flex-direction:column;min-height:0;gap:3px}
@@ -645,7 +645,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
       </div>
       <div id="ctPrevBox" hidden style="margin-top:28px">
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">A4 악보 미리보기 <span class="mut sm" id="ctPrevInfo"></span></h3><select id="ctStretch" aria-label="악보 늘리기" style="width:auto"><option value="0">늘리기 없음</option><option value="0.08">살짝 늘리기</option><option value="0.16">조금 더 늘리기</option></select><button class="btn pri" id="ctPdf">PDF 받기</button></div>
-        <p class="mut sm" id="ctMiss" style="margin-top:6px"></p><p class="mut sm" style="margin-top:4px">악보 위쪽 제목 부분은 ‘위 자르기 +’로 잘라 낼 수 있어요. 자른 만큼 악보가 더 커지고, 한 번 정하면 다른 콘티에도 똑같이 적용돼요.</p>
+        <p class="mut sm" id="ctMiss" style="margin-top:6px"></p><p class="mut sm" style="margin-top:4px">악보 위쪽 제목이나 아래쪽 빈 곳은 ‘위 +’, ‘아래 +’로 잘라 낼 수 있어요. 자른 만큼 악보가 더 커지고, 한 번 정하면 다른 콘티에도 똑같이 적용돼요.</p>
         <div class="pages" id="ctPages"></div>
         <div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="ctPdf2" style="min-width:200px">PDF 받기</button></div>
       </div>
@@ -1662,7 +1662,7 @@ $('#ctBulkAdd').addEventListener('click',()=>bulkConti(false));
 $('#ctBulkRep').addEventListener('click',()=>bulkConti(true));
 $('#ctBulk').addEventListener('toggle',rBulkPrev);
 function addToConti(sid,key){const c=D[selCt];if(!c||!D[sid])return;put(selCt,{...c,songs:[...(c.songs||[]),{sid,key:key||D[sid].key||''}],updated:Date.now()});toast(`‘${D[sid].title}’을 콘티에 넣었어요`)}
-function slotsOf(c){const sl=[],miss=[];(c.songs||[]).forEach((x,i)=>{const s=D[x.sid];if(!s)return;const sc=(s.scores||[]).filter(blobUrl);if(!sc.length)miss.push(s.title);sc.forEach((p,k)=>sl.push({n:i+1,sid:x.sid,pid:p.id||p.url,top:+p.top||0,title:s.title,key:x.key||s.key||'',url:blobUrl(p),part:sc.length>1?`${k+1}/${sc.length}`:''}))});return{sl,miss}}
+function slotsOf(c){const sl=[],miss=[];(c.songs||[]).forEach((x,i)=>{const s=D[x.sid];if(!s)return;const sc=(s.scores||[]).filter(blobUrl);if(!sc.length)miss.push(s.title);sc.forEach((p,k)=>sl.push({n:i+1,sid:x.sid,pid:p.id||p.url,top:+p.top||0,bot:+p.bot||0,title:s.title,key:x.key||s.key||'',url:blobUrl(p),part:sc.length>1?`${k+1}/${sc.length}`:''}))});return{sl,miss}}
 function rConti(){
   const cs=items('ct_').sort((a,b)=>(b.d.date||'').localeCompare(a.d.date||'')||(b.d.created||0)-(a.d.created||0));
   if(!selCt||!D[selCt])selCt=cs[0]?.id||null;
@@ -1682,7 +1682,7 @@ function rConti(){
   $('#ctMiss').textContent=miss.length?`악보가 없는 곡: ${miss.join(', ')} — ‘악보 넣기’로 이미지를 넣으면 자동으로 들어가요.`:'';
   $('#ctPdf').disabled=!sl.length;$('#ctPdf2').disabled=!sl.length;$('#ctPdf2').parentElement.hidden=!sl.length;
   $('#ctStretch').value=String(c.st??.08);
-  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="mut">위 자르기</span><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|-1" aria-label="덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|1" aria-label="더 자르기"${s.top<.4?'':' disabled'}>+</button></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
+  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="cg"><span class="mut">위</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|-1" aria-label="위 덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|1" aria-label="위 더 자르기"${s.top<.4?'':' disabled'}>+</button></span><span class="cg"><span class="mut">아래</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|-1" aria-label="아래 덜 자르기"${s.bot>0?'':' disabled'}>−</button><b>${Math.round(s.bot*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|1" aria-label="아래 더 자르기"${s.bot<.4?'':' disabled'}>+</button></span></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
   pages.forEach((pg,pi)=>{drawPage(c,pg,pi,pages.length,1240).then(cv=>{const im=$(`#ctPages img[data-pg="${pi}"]`);if(im&&cv)im.src=cv.toDataURL('image/jpeg',.85)}).catch(()=>{})});
 }
 $('#ctNewBtn').addEventListener('click',()=>{$('#ctNewF').hidden=false;$('#ctNewBtn').hidden=true;$('#ctName').focus()});
@@ -1721,13 +1721,13 @@ async function drawPage(c,pg,pi,total,W){const k=W/2480,H=Math.round(1754*k),M=1
   g.textBaseline='top';g.fillStyle='#aaa';g.font=`${16*k}px "Noto Sans KR",sans-serif`;const pn=`${c.name} · ${pi+1}/${total}`;g.fillText(pn,W-M-g.measureText(pn).width,M+4*k);
   for(let j=0;j<pg.length;j++){const s=pg[j],x=M+j*(slotW+gap),y=M;
     g.fillStyle='#111';g.font=`700 ${22*k}px "Noto Sans KR",sans-serif`;g.fillText(`${s.n}. ${s.title}${s.key?` (${s.key})`:''}${s.part?`  ${s.part}`:''}`,x,y);
-    const{im,r:r0}=await imgOf(s.url),t=Math.min(.4,Math.max(0,s.top||0)),r={x:r0.x,y:r0.y+r0.h*t,w:r0.w,h:r0.h*(1-t)};
+    const{im,r:r0}=await imgOf(s.url),t=Math.min(.4,Math.max(0,s.top||0)),bt=Math.min(.4,Math.max(0,s.bot||0)),r={x:r0.x,y:r0.y+r0.h*t,w:r0.w,h:r0.h*(1-t-bt)};
     const bw=slotW,bh=H-M-y-tH,sc=Math.min(bw/r.w,bh/r.h);const w=Math.min(bw,r.w*sc*(1+st)),h=Math.min(bh,r.h*sc*(1+st));
     g.drawImage(im,r.x,r.y,r.w,r.h,x+(bw-w)/2,y+tH,w,h)}
   return cv}
 $('#ctStretch').addEventListener('change',e=>{const c=D[selCt];if(c)put(selCt,{...c,st:+e.target.value,updated:Date.now()})});
-$('#ctPages').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const[sid,pid,d]=b.dataset.top.split('|');const s=D[sid];if(!s)return;
-  put(sid,{...s,scores:(s.scores||[]).map(p=>(p.id||p.url)===pid?{...p,top:Math.round(Math.min(.4,Math.max(0,(+p.top||0)+d*.02))*100)/100}:p),updated:Date.now()})});
+$('#ctPages').addEventListener('click',e=>{const b=e.target.closest('[data-crop]');if(!b)return;const[sid,pid,k,d]=b.dataset.crop.split('|');const s=D[sid];if(!s)return;
+  put(sid,{...s,scores:(s.scores||[]).map(p=>(p.id||p.url)===pid?{...p,[k]:Math.round(Math.min(.4,Math.max(0,(+p[k]||0)+d*.02))*100)/100}:p),updated:Date.now()})});
 $('#ctPdf2').addEventListener('click',()=>$('#ctPdf').click());
 $('#ctPdf').addEventListener('click',async()=>{const c=D[selCt];if(!c)return;const{sl}=slotsOf(c);if(!sl.length)return;const B2=[$('#ctPdf'),$('#ctPdf2')],btn={set textContent(v){B2.forEach(x=>x.textContent=v)},set disabled(v){B2.forEach(x=>x.disabled=v)}};btn.disabled=true;
   try{btn.textContent='PDF 준비 중…';const{jsPDF}=await loadJsPdf();await document.fonts.load('700 30px "Noto Sans KR"').catch(()=>{});

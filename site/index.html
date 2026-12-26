@@ -647,6 +647,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">A4 악보 미리보기 <span class="mut sm" id="ctPrevInfo"></span></h3><select id="ctStretch" aria-label="악보 늘리기" style="width:auto"><option value="0">늘리기 없음</option><option value="0.08">살짝 늘리기</option><option value="0.16">조금 더 늘리기</option></select><button class="btn pri" id="ctPdf">PDF 받기</button></div>
         <p class="mut sm" id="ctMiss" style="margin-top:6px"></p><p class="mut sm" style="margin-top:4px">악보 위쪽 제목 부분은 ‘위 자르기 +’로 잘라 낼 수 있어요. 자른 만큼 악보가 더 커지고, 한 번 정하면 다른 콘티에도 똑같이 적용돼요.</p>
         <div class="pages" id="ctPages"></div>
+        <div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="ctPdf2" style="min-width:200px">PDF 받기</button></div>
       </div>
     </div>
   </div></div>
@@ -1679,7 +1680,7 @@ function rConti(){
   const{sl,miss}=slotsOf(c),pages=[];for(let i=0;i<sl.length;i+=2)pages.push(sl.slice(i,i+2));
   $('#ctPrevInfo').textContent=sl.length?`· 악보 ${sl.length}장 → A4 가로 ${pages.length}쪽`:'';
   $('#ctMiss').textContent=miss.length?`악보가 없는 곡: ${miss.join(', ')} — ‘악보 넣기’로 이미지를 넣으면 자동으로 들어가요.`:'';
-  $('#ctPdf').disabled=!sl.length;
+  $('#ctPdf').disabled=!sl.length;$('#ctPdf2').disabled=!sl.length;$('#ctPdf2').parentElement.hidden=!sl.length;
   $('#ctStretch').value=String(c.st??.08);
   $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="mut">위 자르기</span><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|-1" aria-label="덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|1" aria-label="더 자르기"${s.top<.4?'':' disabled'}>+</button></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
   pages.forEach((pg,pi)=>{drawPage(c,pg,pi,pages.length,1240).then(cv=>{const im=$(`#ctPages img[data-pg="${pi}"]`);if(im&&cv)im.src=cv.toDataURL('image/jpeg',.85)}).catch(()=>{})});
@@ -1727,7 +1728,8 @@ async function drawPage(c,pg,pi,total,W){const k=W/2480,H=Math.round(1754*k),M=1
 $('#ctStretch').addEventListener('change',e=>{const c=D[selCt];if(c)put(selCt,{...c,st:+e.target.value,updated:Date.now()})});
 $('#ctPages').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const[sid,pid,d]=b.dataset.top.split('|');const s=D[sid];if(!s)return;
   put(sid,{...s,scores:(s.scores||[]).map(p=>(p.id||p.url)===pid?{...p,top:Math.round(Math.min(.4,Math.max(0,(+p.top||0)+d*.02))*100)/100}:p),updated:Date.now()})});
-$('#ctPdf').addEventListener('click',async()=>{const c=D[selCt];if(!c)return;const{sl}=slotsOf(c);if(!sl.length)return;const btn=$('#ctPdf');btn.disabled=true;
+$('#ctPdf2').addEventListener('click',()=>$('#ctPdf').click());
+$('#ctPdf').addEventListener('click',async()=>{const c=D[selCt];if(!c)return;const{sl}=slotsOf(c);if(!sl.length)return;const B2=[$('#ctPdf'),$('#ctPdf2')],btn={set textContent(v){B2.forEach(x=>x.textContent=v)},set disabled(v){B2.forEach(x=>x.disabled=v)}};btn.disabled=true;
   try{btn.textContent='PDF 준비 중…';const{jsPDF}=await loadJsPdf();await document.fonts.load('700 30px "Noto Sans KR"').catch(()=>{});
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
     const pages=[];for(let i=0;i<sl.length;i+=2)pages.push(sl.slice(i,i+2));

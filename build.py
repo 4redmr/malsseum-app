@@ -39,6 +39,7 @@ SHIM = r'''<link rel="manifest" href="manifest.webmanifest">
   window.claude={use:k=>k==='assets'?assets:k==='downloads'?downloads:null};
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(/netlify\.app$/.test(location.hostname))document.documentElement.classList.add('netlify');
 })();
 </script>
 '''
@@ -48,7 +49,7 @@ rep('<title>말씀 동행</title>\n', '<title>말씀 동행</title>\n' + SHIM)
 rep('<a href="#together">함께</a>', '')
 rep("['ask','AI 성경공부'],", '')
 rep('</style>\n<style id="wcCss">',
-    '#hTeam,[data-nshare],[data-psh],[data-pshare],#migrate{display:none!important}\n</style>\n<style id="wcCss">')
+    '#hTeam,[data-nshare],[data-psh],[data-pshare],#migrate{display:none!important}\n.netlify #toast{bottom:84px}.netlify body{padding-bottom:70px}\n</style>\n<style id="wcCss">')
 # 사진이 claude.ai 안내문 대신
 s = s.replace("사진은 claude.ai에 로그인한 상태에서 넣을 수 있어요", "사진을 저장하지 못했어요")
 

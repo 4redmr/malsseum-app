@@ -4,7 +4,7 @@
 import sys, re, os
 src = sys.argv[1] if len(sys.argv) > 1 else '/home/user/bible-app/index.html'
 s = open(src, encoding='utf-8').read()
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site', 'index.html')
 
 def rep(a, b):
     global s

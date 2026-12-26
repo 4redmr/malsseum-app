@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .card{background:var(--pan);border-radius:16px;padding:20px}
 .card+.card{margin-top:16px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}#nForm{order:-1}}
+@media(max-width:860px){#wConti #ctView{order:-1}.grid2{grid-template-columns:minmax(0,1fr)}#nForm{order:-1}}
 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
 .g1 h3{margin:0}.g1 .big{font-size:30px;font-weight:700;color:var(--gink);line-height:1.1}.g1 .gst{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:12px 0}.g1 .gst>div{background:var(--bg);border-radius:12px;padding:10px 12px}.g1 .gst small{display:block;color:var(--mut);font-size:12.5px}.g1 .next{margin-top:10px;padding:10px 12px;border-left:4px solid var(--gold);background:var(--bg);border-radius:8px}.g1 .bar i{display:block;height:100%;background:var(--gold)}
 .g1h{display:block;margin-top:10px}
@@ -320,7 +320,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .sth .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 .sth .mv{position:absolute;bottom:4px;left:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 .ctr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.ctr .no{font-family:"Gowun Batang",serif;font-size:22px;color:var(--gink);width:1.4em;text-align:center}
+.ctr .no{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:var(--wine2);color:#fff;font-size:15px;font-weight:700;align-self:center}
 .ctr .mini{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
 .ctr input{width:4.5em;min-height:38px;padding:4px 8px}
 .ctl{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);cursor:pointer;width:100%}
@@ -577,7 +577,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">찬양</h2><div class="chips" id="wTabs"></div></div>
 
     <div id="wSongs">
-      <div class="row" style="margin-top:16px"><input id="sgSearch" type="search" placeholder="제목, 부른 사람, 태그, 가사로 찾기" style="flex:1;min-width:200px"><button class="btn pri" id="sgAdd">찬양 추가</button><button class="btn" id="sgBulk">악보 한꺼번에 넣기</button><input type="file" id="sgBulkF" accept=".zip,application/zip,image/*" multiple hidden></div><p class="mut sm" id="sgBulkInfo" style="margin-top:6px">쓰던 악보 파일을 zip으로 묶어 넣으면, 파일 이름이 곡 제목이 돼요. ‘은혜 1.jpg’, ‘은혜 2.jpg’처럼 번호만 다르면 한 곡의 여러 장으로 넣어요.</p>
+      <div class="row" style="margin-top:16px"><input id="sgSearch" type="search" placeholder="제목, 부른 사람, 태그, 가사로 찾기" style="flex:1;min-width:200px"><button class="btn pri" id="sgAdd">찬양 추가</button><button class="btn" id="sgBulk">악보 한꺼번에 넣기</button><button class="btn" id="sgDup" hidden></button><input type="file" id="sgBulkF" accept=".zip,application/zip,image/*" multiple hidden></div><p class="mut sm" id="sgBulkInfo" style="margin-top:6px">쓰던 악보 파일을 zip으로 묶어 넣으면, 파일 이름이 곡 제목이 돼요. ‘은혜 1.jpg’, ‘은혜 2.jpg’처럼 번호만 다르면 한 곡의 여러 장으로 넣어요.</p>
       <div class="chips" id="sgTags" style="margin-top:10px"></div>
 
       <form class="card" id="sgForm" hidden style="margin-top:16px">
@@ -613,18 +613,21 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
     <div id="wConti" hidden>
       <div class="grid2" style="margin-top:16px">
         <div>
-          <form class="card" id="ctNewF">
+          <button class="btn" id="ctNewBtn" type="button" style="width:100%">＋ 새 콘티 만들기</button>
+          <form class="card" id="ctNewF" hidden style="margin-top:10px">
             <h3>새 콘티</h3>
-            <div class="row nw" style="align-items:flex-end"><div style="flex:2"><label for="ctName">이름</label><input id="ctName" placeholder="예: 주일 2부 예배" maxlength="40"></div><div style="flex:1.3"><label for="ctDate">날짜</label><input id="ctDate" type="date"></div></div>
-            <div class="row" style="margin-top:10px"><button class="btn pri">만들기</button></div>
+            <p class="mut sm" style="margin:4px 0 0">여기는 <b>콘티 이름</b>을 적는 곳이에요. 곡은 콘티를 만든 뒤 ‘곡 추가’에 적어요.</p>
+            <div class="row nw" style="align-items:flex-end"><div style="flex:2"><label for="ctName">콘티 이름</label><input id="ctName" placeholder="예: 주일 2부 예배" maxlength="40" autocomplete="off"></div><div style="flex:1.3"><label for="ctDate">날짜</label><input id="ctDate" type="date"></div></div>
+            <div class="row" style="margin-top:10px"><button class="btn pri">만들기</button><button class="btn" type="button" id="ctNewX">취소</button></div>
           </form>
-          <div class="list" id="ctList" style="margin-top:14px"></div>
+          <h3 id="ctListH" style="margin:18px 0 0;font-size:16px">콘티 목록</h3>
+          <div class="list" id="ctList" style="margin-top:8px"></div>
         </div>
         <div id="ctView" hidden>
           <div class="card">
             <div id="ctHead"></div>
             <form id="ctAddF" class="row nw" style="align-items:flex-end;margin-top:12px">
-              <div style="flex:3"><label for="ctSong">곡 추가 (제목 입력)</label><input id="ctSong" list="songList" placeholder="저장한 찬양 또는 새 제목"></div>
+              <div style="flex:3"><label for="ctSong">곡 추가 (제목 입력)</label><input id="ctSong" list="songList" placeholder="저장한 찬양 또는 새 제목" autocomplete="off"></div>
               <div style="flex:1"><label for="ctKey">키</label><input id="ctKey" list="keyList" maxlength="6"></div>
               <button class="btn pri">추가</button>
             </form>
@@ -1510,13 +1513,16 @@ const isYt=u=>/^https:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(u);
 const parseLinks=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split('|');const u=(m.length>1?m.slice(1).join('|'):m[0]).trim(),n=m.length>1?m[0].trim():'';return{label:n,url:u}}).filter(x=>/^https?:\/\//i.test(x.url)).map(x=>({...x,url:x.url.replace(/^http:/i,'https:')}));
 const linksText=l=>(l||[]).map(x=>x.label?`${x.label} | ${x.url}`:x.url).join('\n');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
+const sKey=t=>{let x=String(t||'').normalize('NFC').replace(/[\s_\-.,·()\[\]]+/g,'').toLowerCase();let num='';
+  const m=x.match(/^(?:찬송가|새찬송가|찬)?(\d{1,3})장?/)||x.match(/(\d{1,3})장?$/);if(m){num=String(+m[1]);x=x.replace(m[0],'')}x=x.replace(/^(?:찬송가|새찬송가)/,'');return{num,txt:x}};
+const sameSong=(a,b)=>{const A=sKey(a),B=sKey(b);if(A.num||B.num)return A.num===B.num&&(A.txt===B.txt||!A.txt||!B.txt);return!!A.txt&&A.txt===B.txt};
 const songs=()=>items('sg_').sort((a,b)=>(b.d.fav?1:0)-(a.d.fav?1:0)||String(a.d.title).localeCompare(String(b.d.title),'ko'));
 const blobUrl=p=>p?.id?'/_blob/'+p.id:safeUrl(p?.url);
 const findLinks=(t,a)=>{const q=(t+' '+(a||'')).trim();return [['유튜브에서 찾기',`https://www.youtube.com/results?search_query=${enc(q)}`],['구글 이미지 · 악보',`https://www.google.com/search?tbm=isch&q=${enc(t+' 악보')}`],['네이버 · 악보',`https://search.naver.com/search.naver?where=image&query=${enc(t+' 악보')}`]]};
 
 function rWorship(){
   $('#wTabs').innerHTML=[['songs','찬양 목록'],['conti','콘티']].map(([k,n])=>`<button class="chip" data-wt="${k}" aria-pressed="${k===wTab}">${n}</button>`).join('');
-  $('#wSongs').hidden=wTab!=='songs';$('#wConti').hidden=wTab!=='conti';
+  $('#wSongs').hidden=wTab!=='songs';$('#wConti').hidden=wTab!=='conti';rDupBtn();
   if(wTab==='songs')rSongs();else rConti();
 }
 $('#wTabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){wTab=b.dataset.wt;rWorship()}});
@@ -1560,7 +1566,10 @@ async function bulkScores(files){const info=$('#sgBulkInfo'),old=info.textConten
     const base=n=>n.replace(/\.[^.]+$/,'').normalize('NFC').trim(),strip=n=>n.replace(/[\s_\-.]*[(\[]?(?:p|page)?\d{1,2}[)\]]?$/i,'').trim();
     const cnt={};for(const it of list){const t=strip(base(it.name));if(t)cnt[t]=(cnt[t]||0)+1}
     const G=new Map();for(const it of list){const b=base(it.name),t=strip(b);const title=(t&&cnt[t]>1)?t:b;const num=+(b.slice(t.length).match(/\d+/)||[0])[0];if(!G.has(title))G.set(title,[]);G.get(title).push({...it,num})}
-    const nk=t=>String(t).normalize('NFC').replace(/\s+/g,'').toLowerCase(),find=t=>songs().find(x=>nk(x.d.title)===nk(t));
+    const find=t=>songs().find(x=>sameSong(x.d.title,t));
+    {const ks=[...G.keys()];let dropped=0;for(let i=0;i<ks.length;i++){if(!G.has(ks[i]))continue;for(let j=i+1;j<ks.length;j++){if(!G.has(ks[j])||!sameSong(ks[i],ks[j]))continue;
+      const a=G.get(ks[i]),b=G.get(ks[j]);const keepI=a.length>=b.length,kt=ks[i].length>=ks[j].length?ks[i]:ks[j];const keep=keepI?a:b;G.delete(ks[i]);G.delete(ks[j]);G.set(kt,keep);dropped+=(keepI?b:a).length;ks[i]=kt}}
+      if(dropped)toast(`zip 안에서 겹치는 악보 ${dropped}장은 빼고 하나만 넣을게요`)}
     const dup=[...G.keys()].filter(find);let replace=false;
     if(dup.length)replace=confirm(`이미 있는 곡 ${dup.length}개(${dup.slice(0,3).join(', ')}${dup.length>3?' 등':''})가 있어요.\n확인: 악보를 새 파일로 바꿔요\n취소: 그 곡들은 건너뛰고 새 곡만 넣어요`);
     let done=0,n=0,tot=[...G.values()].reduce((a,v)=>a+v.length,0),add=0,chg=0;
@@ -1573,6 +1582,21 @@ async function bulkScores(files){const info=$('#sgBulkInfo'),old=info.textConten
       done++}
     toast(`새 곡 ${add}개${chg?`, 악보 바꾼 곡 ${chg}개`:''}를 넣었어요`);
   }catch(err){toast(err?.message||'악보를 넣지 못했어요')}finally{info.textContent=old;btn.disabled=false}}
+function dupGroups(){const L=songs(),used=new Set(),out=[];
+  for(let i=0;i<L.length;i++){if(used.has(L[i].id))continue;const g=[L[i]];for(let j=i+1;j<L.length;j++)if(!used.has(L[j].id)&&sameSong(L[i].d.title,L[j].d.title)){g.push(L[j]);used.add(L[j].id)}if(g.length>1)out.push(g)}return out}
+function rDupBtn(){const b=$('#sgDup');if(!b)return;const n=dupGroups().reduce((a,g)=>a+g.length-1,0);b.hidden=!n;b.textContent=`겹치는 곡 ${n}개 정리`}
+$('#sgDup').addEventListener('click',()=>{const gs=dupGroups();if(!gs.length)return;
+  const sc=x=>(x.d.scores||[]).length*10+(x.d.yt||[]).length+(x.d.lyrics?1:0)+(x.d.key?1:0);
+  const plan=gs.map(g=>{const k=[...g].sort((a,b)=>sc(b)-sc(a)||(a.d.created||0)-(b.d.created||0))[0];return{k,rest:g.filter(x=>x!==k),title:g.map(x=>x.d.title).sort((a,b)=>b.length-a.length)[0]}});
+  if(!confirm(`이 곡들은 같은 곡으로 보여요. 하나만 남기고 나머지는 지울까요?\n\n`+plan.slice(0,8).map(p=>`• ${p.title}  ← ${p.rest.map(x=>x.d.title).join(', ')}`).join('\n')+(plan.length>8?`\n…외 ${plan.length-8}개`:'')+`\n\n악보가 많은 쪽을 남기고, 콘티에 넣은 곡도 남는 곡으로 바꿔요.`))return;
+  const old={};const keep=id=>{if(!(id in old))old[id]=D[id]};
+  for(const p of plan){const k={...D[p.k.id]};keep(p.k.id);const set=new Set(p.rest.map(x=>x.id));
+    for(const r of p.rest){const d=r.d;k.yt=[...(k.yt||[]),...(d.yt||[]).filter(y=>!(k.yt||[]).some(z=>z.url===y.url))];k.links=[...(k.links||[]),...(d.links||[]).filter(y=>!(k.links||[]).some(z=>z.url===y.url))];
+      k.tags=[...new Set([...(k.tags||[]),...(d.tags||[])])];if(!k.key)k.key=d.key||'';if(!k.artist)k.artist=d.artist||'';if(!k.lyrics)k.lyrics=d.lyrics||'';if(!(k.scores||[]).length)k.scores=d.scores||[];k.fav=k.fav||d.fav}
+    k.title=p.title;k.updated=Date.now();put(p.k.id,k);
+    for(const{id,d}of items('ct_')){if((d.songs||[]).some(x=>set.has(x.sid))){keep(id);put(id,{...d,songs:d.songs.map(x=>set.has(x.sid)?{...x,sid:p.k.id}:x)})}}
+    for(const r of p.rest){keep(r.id);del(r.id)}}
+  toast(`겹치는 곡 ${plan.reduce((a,p)=>a+p.rest.length,0)}개를 정리했어요`,()=>{for(const id in old){if(old[id]===undefined)del(id);else put(id,old[id])}})});
 $('#sgAdd').addEventListener('click',()=>{openSong(null,{title:sgQ});$('#sfTitle').focus({preventScroll:true})});
 $('#sfCancel').addEventListener('click',()=>{for(const p of sfScores)if(p.fresh&&ASSETS)ASSETS.delete(p.id).catch(()=>{});sfScores=[];$('#sgForm').hidden=true;$('#sgList').hidden=false;repaint()});
 $('#sfDel').addEventListener('click',e=>{if(!arm('sdel',e.target,'한 번 더 누르면 삭제'))return;const id=sfEdit;$('#sgForm').hidden=true;$('#sgList').hidden=false;delWithUndo(id,'찬양을 삭제했어요')});
@@ -1623,6 +1647,7 @@ function rConti(){
   if(!selCt||!D[selCt])selCt=cs[0]?.id||null;
   $('#songList').innerHTML=songs().map(({d})=>`<option value="${esc(d.title)}">`).join('');
   $('#ctList').innerHTML=cs.length?cs.map(({id,d})=>`<button class="ctl" data-ct="${id}" aria-pressed="${id===selCt}"><b>${esc(d.name)}</b><div class="mut sm">${d.date?fmt(d.date):''} · ${(d.songs||[]).length}곡</div><div class="sm">${(d.songs||[]).map(x=>esc(D[x.sid]?.title||'')).filter(Boolean).join(' → ')}</div></button>`).join(''):'<div class="empty">예배 콘티를 만들어 보세요.</div>';
+  if(!cs.length)$('#ctNewF').hidden=false;$('#ctNewBtn').hidden=!$('#ctNewF').hidden;$('#ctListH').hidden=!cs.length;
   const c=selCt&&D[selCt];$('#ctView').hidden=!c;$('#ctPrevBox').hidden=!c;if(!c)return;
   $('#ctHead').innerHTML=`<div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${esc(c.name)}</h3><div class="mut sm">${c.date?fmt(c.date):''}</div></div><div class="row"><button class="btn" id="ctCopy">텍스트로 복사</button><button class="btn warn" id="ctDel">삭제</button></div></div>`;
   const ss=c.songs||[];
@@ -1638,9 +1663,13 @@ function rConti(){
   $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="mut">위 자르기</span><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|-1" aria-label="덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|1" aria-label="더 자르기"${s.top<.4?'':' disabled'}>+</button></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
   pages.forEach((pg,pi)=>{drawPage(c,pg,pi,pages.length,1240).then(cv=>{const im=$(`#ctPages img[data-pg="${pi}"]`);if(im&&cv)im.src=cv.toDataURL('image/jpeg',.85)}).catch(()=>{})});
 }
-$('#ctNewF').addEventListener('submit',e=>{e.preventDefault();const id=uid('ct_');put(id,{name:$('#ctName').value.trim()||'예배 콘티',date:$('#ctDate').value||today(),songs:[],created:Date.now()});selCt=id;$('#ctName').value='';if(pendingSong){const s=pendingSong;pendingSong=null;setTimeout(()=>addToConti(s),0)}toast('콘티를 만들었어요');$('#ctSong').focus()});
+$('#ctNewBtn').addEventListener('click',()=>{$('#ctNewF').hidden=false;$('#ctNewBtn').hidden=true;$('#ctName').focus()});
+$('#ctNewX').addEventListener('click',()=>{if(!items('ct_').length)return;$('#ctNewF').hidden=true;$('#ctNewBtn').hidden=false;$('#ctName').value=''});
+$('#ctNewF').addEventListener('submit',e=>{e.preventDefault();const nm=$('#ctName').value.trim(),hit=nm&&songs().find(x=>sameSong(x.d.title,nm));
+  if(hit&&selCt&&D[selCt]&&confirm(`‘${nm}’은(는) 찬양 제목이에요.\n지금 콘티 ‘${D[selCt].name}’에 곡으로 넣을까요?\n(취소를 누르면 이 이름으로 새 콘티를 만들어요)`)){$('#ctName').value='';$('#ctNewF').hidden=true;$('#ctNewBtn').hidden=false;addToConti(hit.id);return}
+  $('#ctNewF').hidden=true;$('#ctNewBtn').hidden=false;const id=uid('ct_');put(id,{name:$('#ctName').value.trim()||'예배 콘티',date:$('#ctDate').value||today(),songs:[],created:Date.now()});selCt=id;$('#ctName').value='';if(pendingSong){const s=pendingSong;pendingSong=null;setTimeout(()=>addToConti(s),0)}toast('콘티를 만들었어요. 이제 곡을 추가하세요');setTimeout(()=>{$('#ctView').scrollIntoView({block:'start',behavior:'instant'});$('#ctSong').focus()},50)});
 $('#ctList').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b){selCt=b.dataset.ct;rConti();if(innerWidth<860)$('#ctView').scrollIntoView({block:'start',behavior:'instant'})}});
-$('#ctAddF').addEventListener('submit',e=>{e.preventDefault();const t=$('#ctSong').value.trim();if(!t)return;let s=songs().find(x=>x.d.title.trim().toLowerCase()===t.toLowerCase());
+$('#ctAddF').addEventListener('submit',e=>{e.preventDefault();const t=$('#ctSong').value.trim();if(!t)return;let s=songs().find(x=>sameSong(x.d.title,t));
   if(!s){const id=uid('sg_');put(id,{title:t,key:$('#ctKey').value.trim(),tags:[],yt:[],links:[],scores:[],created:Date.now(),updated:Date.now()});s={id};toast(`‘${t}’을 찬양 목록에도 저장했어요`)}
   addToConti(s.id,$('#ctKey').value.trim());$('#ctSong').value='';$('#ctKey').value='';$('#ctSong').focus()});
 $('#ctView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=D[selCt];if(!c)return;const ss=[...(c.songs||[])];

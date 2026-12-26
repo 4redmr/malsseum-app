@@ -322,6 +322,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .ctr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ctr .no{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:var(--wine2);color:#fff;font-size:15px;font-weight:700;align-self:center}
 .cttl{background:none;border:0;padding:2px 0;text-align:left;color:inherit;font:inherit;cursor:pointer}.cttl:hover b{text-decoration:underline}
+.sthi{position:relative;display:inline-block}.sthi.lowq img{outline:3px solid var(--bad);outline-offset:-3px}.sthi em{position:absolute;left:4px;bottom:4px;background:var(--bad);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}.qwarn{margin:6px 0 0;font-size:13px;color:var(--bad);font-weight:600}
 .ctr .mini{min-height:38px;min-width:38px;padding:0 8px;font-size:14px}
 .ctr input{width:4.5em;min-height:38px;padding:4px 8px}
 .ctl{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);cursor:pointer;width:100%}
@@ -1046,7 +1047,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').style.display='none'
 document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(im)lightbox(im.getAttribute('src'))});
 
 /* ---------- photos ---------- */
-async function shrink(file,max=1600){try{const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.86))}catch{return file}}
+async function shrink(file,max=1600){try{const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);if(k===1&&/jpe?g/i.test(file.type||'')&&file.size<3e6)return file;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.92))}catch{return file}}
 async function upload(file,max){if(!ASSETS)throw new Error('사진을 저장하지 못했어요');const r=await ASSETS.upload(await shrink(file,max));return{id:r.id,url:r.url||('/_blob/'+r.id)}}
 const imgs=(ph,zoom=true)=>(ph||[]).map(p=>safeUrl(p.url)).filter(Boolean).map(u=>`<img src="${esc(u)}" alt="첨부 사진" loading="lazy"${zoom?' data-zoom':''}>`).join('');
 
@@ -1534,15 +1535,17 @@ function rWorship(){
   if(wTab==='songs')rSongs();else rConti();
 }
 $('#wTabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){wTab=b.dataset.wt;rWorship()}});
-function rSongs(){
+function rSongs(){setTimeout(scanQ,300);
   const all=songs(),tags=[...new Set(all.flatMap(x=>x.d.tags||[]))];
-  $('#sgTags').innerHTML=[['all',`전체 ${all.length}`],['fav','즐겨찾기'],...tags.map(t=>[t,'#'+t])].map(([k,n])=>`<button class="chip" data-tg="${esc(k)}" aria-pressed="${k===sgTag}">${esc(n)}</button>`).join('');
+  const lowN=all.filter(({d})=>qLow(d).length).length;if(sgTag==='lowq'&&!lowN)sgTag='all';
+  $('#sgTags').innerHTML=[['all',`전체 ${all.length}`],...(lowN?[['lowq',`⚠ 화질 확인 ${lowN}`]]:[]),['today','오늘 넣은 곡'],['fav','즐겨찾기'],...tags.map(t=>[t,'#'+t])].map(([k,n])=>`<button class="chip" data-tg="${esc(k)}" aria-pressed="${k===sgTag}">${esc(n)}</button>`).join('');
   const q=sgQ.toLowerCase();
-  const list=all.filter(({d})=>(sgTag==='all'||(sgTag==='fav'?d.fav:(d.tags||[]).includes(sgTag)))&&(!q||[d.title,d.artist,d.lyrics,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const td=new Date().toDateString();
+  const list=all.filter(({d})=>(sgTag==='all'||(sgTag==='lowq'?qLow(d).length:sgTag==='today'?new Date(d.created||0).toDateString()===td:sgTag==='fav'?d.fav:(d.tags||[]).includes(sgTag)))&&(!q||[d.title,d.artist,d.lyrics,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   $('#sgList').innerHTML=list.length?list.map(({id,d})=>{const yt=(d.yt||[]).filter(x=>isYt(x.url)),sc=(d.scores||[]).filter(blobUrl);
     return `<div class="sg"><div class="row nw" style="justify-content:space-between;align-items:flex-start"><div><div class="tt">${d.fav?'<span style="color:var(--gold)">★</span> ':''}${esc(d.title)}</div><div class="mut sm">${esc(d.artist||'')}</div></div>${d.key?`<span class="kb">${esc(d.key)}</span>`:''}</div>
       <div class="row">${yt.length?`<a class="btn yt" href="${esc(yt[0].url)}" target="_blank" rel="noopener">▶ 유튜브로 듣기</a>`:`<a class="btn" href="${esc(findLinks(d.title,d.artist)[0][1])}" target="_blank" rel="noopener">유튜브에서 찾기</a>`}${yt.slice(1).map((x,i)=>`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||'영상 '+(i+2))}</a>`).join('')}</div>
-      ${sc.length?`<div class="sth">${sc.map(p=>`<img src="${esc(blobUrl(p))}" alt="${esc(d.title)} 악보" loading="lazy" data-zoom>`).join('')}</div>`:''}
+      ${sc.length?`<div class="sth">${sc.map(p=>{const q=qOf(blobUrl(p));return`<span class="sthi${q?.lv?' lowq':''}"><img src="${esc(blobUrl(p))}" alt="${esc(d.title)} 악보" loading="lazy" data-zoom>${q?.lv?`<em>${q.lv>1?'화질 많이 낮음':'화질 낮음'}</em>`:''}</span>`}).join('')}</div>${qLow(d).length?`<p class="qwarn">⚠ 악보 그림이 작아서(가로 ${Math.min(...qLow(d).map(q=>q.w))}px) 인쇄하면 흐릴 수 있어요. 더 큰 파일이 있으면 ‘수정 · 악보 넣기’에서 바꿔 주세요.</p>`:''}`:''}
       ${(d.links||[]).length?`<div class="row">${d.links.map(x=>`<a class="lnk" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label||host(x.url))} ↗</a>`).join('')}</div>`:''}
       ${d.lyrics?`<details><summary class="sm">가사 · 메모</summary><div class="pre">${esc(d.lyrics)}</div></details>`:''}
       ${(d.tags||[]).length?`<div class="chips">${d.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
@@ -1588,7 +1591,9 @@ async function bulkScores(files){const info=$('#sgBulkInfo'),old=info.textConten
       if(ex){for(const p of ex.d.scores||[])if(p.id&&ASSETS)ASSETS.delete(p.id).catch(()=>{});put(ex.id,{...D[ex.id],scores:sc,updated:Date.now()});chg++}
       else{put(uid('sg_'),{title,artist:'',key:'',tags:[],yt:[],links:[],scores:sc,created:Date.now(),updated:Date.now()});add++}
       done++}
-    toast(`새 곡 ${add}개${chg?`, 악보 바꾼 곡 ${chg}개`:''}를 넣었어요`);
+    toast(`새 곡 ${add}개${chg?`, 악보 바꾼 곡 ${chg}개`:''}를 넣었어요. 화질을 확인하는 중…`);
+    await scanQ();const lowN=songs().filter(({d})=>qLow(d).length&&new Date(d.created||0).toDateString()===new Date().toDateString()).length;
+    if(lowN){sgTag='lowq';rSongs();toast(`⚠ 오늘 넣은 곡 중 화질이 낮은 악보가 ${lowN}곡 있어요. 빨간 테두리를 확인해 주세요`)}else toast('넣은 악보 모두 화질 괜찮아요 👍');
   }catch(err){toast(err?.message||'악보를 넣지 못했어요')}finally{info.textContent=old;btn.disabled=false}}
 function dupGroups(){const L=songs(),used=new Set(),out=[];
   for(let i=0;i<L.length;i++){if(used.has(L[i].id))continue;const g=[L[i]];for(let j=i+1;j<L.length;j++)if(!used.has(L[j].id)&&sameSong(L[i].d.title,L[j].d.title)){g.push(L[j]);used.add(L[j].id)}if(g.length>1)out.push(g)}return out}
@@ -1682,7 +1687,7 @@ function rConti(){
   $('#ctMiss').textContent=miss.length?`악보가 없는 곡: ${miss.join(', ')} — ‘악보 넣기’로 이미지를 넣으면 자동으로 들어가요.`:'';
   $('#ctPdf').disabled=!sl.length;$('#ctPdf2').disabled=!sl.length;$('#ctPdf2').parentElement.hidden=!sl.length;
   $('#ctStretch').value=String(c.st??.08);
-  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="cg"><span class="mut">위</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|-1" aria-label="위 덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|1" aria-label="위 더 자르기"${s.top<.4?'':' disabled'}>+</button></span><span class="cg"><span class="mut">아래</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|-1" aria-label="아래 덜 자르기"${s.bot>0?'':' disabled'}>−</button><b>${Math.round(s.bot*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|1" aria-label="아래 더 자르기"${s.bot<.4?'':' disabled'}>+</button></span></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
+  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}${qOf(s.url)?.lv?' <b style="color:var(--bad)">⚠ 화질 낮음</b>':''}</span><span class="cg"><span class="mut">위</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|-1" aria-label="위 덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|top|1" aria-label="위 더 자르기"${s.top<.4?'':' disabled'}>+</button></span><span class="cg"><span class="mut">아래</span><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|-1" aria-label="아래 덜 자르기"${s.bot>0?'':' disabled'}>−</button><b>${Math.round(s.bot*100)}%</b><button class="btn mini" data-crop="${s.sid}|${esc(s.pid)}|bot|1" aria-label="아래 더 자르기"${s.bot<.4?'':' disabled'}>+</button></span></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
   pages.forEach((pg,pi)=>{drawPage(c,pg,pi,pages.length,1240).then(cv=>{const im=$(`#ctPages img[data-pg="${pi}"]`);if(im&&cv)im.src=cv.toDataURL('image/jpeg',.85)}).catch(()=>{})});
 }
 $('#ctNewBtn').addEventListener('click',()=>{$('#ctNewF').hidden=false;$('#ctNewBtn').hidden=true;$('#ctName').focus()});
@@ -1715,6 +1720,12 @@ function trimBox(im){const W0=im.width,H0=im.height,k=Math.min(1,500/Math.max(W0
     if(x1<0)return{x:0,y:0,w:W0,h:H0};const p=2;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
     return{x:x0/k,y:y0/k,w:Math.min(W0,(x1-x0+1)/k),h:Math.min(H0,(y1-y0+1)/k)}}catch{return{x:0,y:0,w:W0,h:H0}}}
 async function loadImg(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await createImageBitmap(await r.blob())}catch{return await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('악보 이미지를 불러오지 못했어요'));i.src=u})}}
+const QC=new Map();let qBusy=false;
+function qOf(u){return QC.get(u)}
+function qLow(d){return(d.scores||[]).filter(blobUrl).map(p=>QC.get(blobUrl(p))).filter(q=>q&&q.lv)}
+async function scanQ(){if(qBusy)return;qBusy=true;let n=0;try{for(const{d}of songs())for(const p of(d.scores||[]).filter(blobUrl)){const u=blobUrl(p);if(QC.has(u))continue;
+  try{const{im,r}=await imgOf(u);const sc=Math.min(1219/r.w,1690/r.h);QC.set(u,{w:Math.round(r.w),h:Math.round(r.h),W:im.width,lv:sc>2.2?2:sc>1.5?1:0});n++}catch{QC.set(u,{lv:0,err:1})}}}finally{qBusy=false}
+  if(n){if(wTab==='songs'&&!$('#sgList').hidden)rSongs();else rDupBtn()}}
 const IMC=new Map();const imgOf=u=>{if(!IMC.has(u))IMC.set(u,loadImg(u).then(im=>({im,r:trimBox(im)})).catch(e=>{IMC.delete(u);throw e}));return IMC.get(u)};
 async function drawPage(c,pg,pi,total,W){const k=W/2480,H=Math.round(1754*k),M=14*k,gap=14*k,slotW=(W-M*2-gap)/2,tH=30*k,st=+(c.st??.08);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);

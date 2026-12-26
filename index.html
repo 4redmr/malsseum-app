@@ -323,7 +323,8 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .ctl{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--ink);cursor:pointer;width:100%}
 .ctl[aria-pressed=true]{background:var(--pan);border:2px solid var(--wine2)}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;margin-top:14px}
-.a4{aspect-ratio:297/210;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.2);padding:.6%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:.6%;font-size:9px;position:relative}
+.a4{aspect-ratio:297/210;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.2)}.a4 img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.crs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:13px}.crw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.crw>span:first-child{flex-basis:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crw b{min-width:30px;text-align:center}
 .a4 .hdr{position:absolute;top:.6%;right:.8%}
 .a4 .hdr{display:flex;justify-content:space-between;color:#999;font-size:8px;line-height:1}
 .a4 .sl{display:flex;flex-direction:column;min-height:0;gap:3px}
@@ -570,7 +571,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">찬양</h2><div class="chips" id="wTabs"></div></div>
 
     <div id="wSongs">
-      <div class="row" style="margin-top:16px"><input id="sgSearch" type="search" placeholder="제목, 부른 사람, 태그, 가사로 찾기" style="flex:1;min-width:200px"><button class="btn pri" id="sgAdd">찬양 추가</button></div>
+      <div class="row" style="margin-top:16px"><input id="sgSearch" type="search" placeholder="제목, 부른 사람, 태그, 가사로 찾기" style="flex:1;min-width:200px"><button class="btn pri" id="sgAdd">찬양 추가</button><button class="btn" id="sgBulk">악보 한꺼번에 넣기</button><input type="file" id="sgBulkF" accept=".zip,application/zip,image/*" multiple hidden></div><p class="mut sm" id="sgBulkInfo" style="margin-top:6px">쓰던 악보 파일을 zip으로 묶어 넣으면, 파일 이름이 곡 제목이 돼요. ‘은혜 1.jpg’, ‘은혜 2.jpg’처럼 번호만 다르면 한 곡의 여러 장으로 넣어요.</p>
       <div class="chips" id="sgTags" style="margin-top:10px"></div>
 
       <form class="card" id="sgForm" hidden style="margin-top:16px">
@@ -627,8 +628,8 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
         </div>
       </div>
       <div id="ctPrevBox" hidden style="margin-top:28px">
-        <div class="row" style="justify-content:space-between"><h3 style="margin:0">A4 악보 미리보기 <span class="mut sm" id="ctPrevInfo"></span></h3><button class="btn pri" id="ctPdf">PDF 받기</button></div>
-        <p class="mut sm" id="ctMiss" style="margin-top:6px"></p>
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0">A4 악보 미리보기 <span class="mut sm" id="ctPrevInfo"></span></h3><select id="ctStretch" aria-label="악보 늘리기" style="width:auto"><option value="0">늘리기 없음</option><option value="0.08">살짝 늘리기</option><option value="0.16">조금 더 늘리기</option></select><button class="btn pri" id="ctPdf">PDF 받기</button></div>
+        <p class="mut sm" id="ctMiss" style="margin-top:6px"></p><p class="mut sm" style="margin-top:4px">악보 위쪽 제목 부분은 ‘위 자르기 +’로 잘라 낼 수 있어요. 자른 만큼 악보가 더 커지고, 한 번 정하면 다른 콘티에도 똑같이 적용돼요.</p>
         <div class="pages" id="ctPages"></div>
       </div>
     </div>
@@ -1505,6 +1506,33 @@ function openSong(id,pre){
   $('#sgForm').scrollIntoView({block:'start',behavior:'instant'});
 }
 ['sfTitle','sfArtist'].forEach(i=>$('#'+i).addEventListener('input',rFind));
+let jsZipP=null;
+const loadJsZip=()=>jsZipP||(jsZipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>res(window.JSZip);sc.onerror=()=>{jsZipP=null;rej(new Error('압축 도구를 불러오지 못했어요'))};document.head.appendChild(sc)}));
+$('#sgBulk').addEventListener('click',()=>{if(!ASSETS)return toast('이미지는 claude.ai에 로그인한 상태에서 넣을 수 있어요');$('#sgBulkF').click()});
+$('#sgBulkF').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)bulkScores(fs)});
+const IMGX=/\.(jpe?g|png|webp|gif|bmp|heic)$/i;
+async function bulkScores(files){const info=$('#sgBulkInfo'),old=info.textContent,btn=$('#sgBulk');btn.disabled=true;
+  try{const list=[];
+    for(const f of files){if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){info.textContent='압축 푸는 중…';const Z=await loadJsZip(),z=await Z.loadAsync(f);
+        for(const en of Object.values(z.files)){const nm=en.name.split('/').pop();if(en.dir||!nm||nm.startsWith('.')||en.name.includes('__MACOSX')||!IMGX.test(nm))continue;const b=await en.async('blob');list.push({name:nm,blob:new Blob([b],{type:/png$/i.test(nm)?'image/png':'image/jpeg'})})}}
+      else if(IMGX.test(f.name)||/^image\//.test(f.type))list.push({name:f.name,blob:f})}
+    if(!list.length)return toast('악보 이미지 파일(jpg, png)을 찾지 못했어요');
+    const base=n=>n.replace(/\.[^.]+$/,'').normalize('NFC').trim(),strip=n=>n.replace(/[\s_\-.]*[(\[]?(?:p|page)?\d{1,2}[)\]]?$/i,'').trim();
+    const cnt={};for(const it of list){const t=strip(base(it.name));if(t)cnt[t]=(cnt[t]||0)+1}
+    const G=new Map();for(const it of list){const b=base(it.name),t=strip(b);const title=(t&&cnt[t]>1)?t:b;const num=+(b.slice(t.length).match(/\d+/)||[0])[0];if(!G.has(title))G.set(title,[]);G.get(title).push({...it,num})}
+    const find=t=>songs().find(x=>String(x.d.title).trim().toLowerCase()===t.toLowerCase());
+    const dup=[...G.keys()].filter(find);let replace=false;
+    if(dup.length)replace=confirm(`이미 있는 곡 ${dup.length}개(${dup.slice(0,3).join(', ')}${dup.length>3?' 등':''})가 있어요.\n확인: 악보를 새 파일로 바꿔요\n취소: 그 곡들은 건너뛰고 새 곡만 넣어요`);
+    let done=0,n=0,tot=[...G.values()].reduce((a,v)=>a+v.length,0),add=0,chg=0;
+    for(const[title,arr]of G){const ex=find(title);if(ex&&!replace){n+=arr.length;continue}
+      arr.sort((a,b)=>a.num-b.num||a.name.localeCompare(b.name));const sc=[];
+      for(const it of arr){info.textContent=`악보 넣는 중… ${++n}/${tot}`;try{const p=await upload(it.blob,2400);sc.push({id:p.id,url:p.url})}catch{}}
+      if(!sc.length)continue;
+      if(ex){for(const p of ex.d.scores||[])if(p.id&&ASSETS)ASSETS.delete(p.id).catch(()=>{});put(ex.id,{...D[ex.id],scores:sc,updated:Date.now()});chg++}
+      else{put(uid('sg_'),{title,artist:'',key:'',tags:[],yt:[],links:[],scores:sc,created:Date.now(),updated:Date.now()});add++}
+      done++}
+    toast(`새 곡 ${add}개${chg?`, 악보 바꾼 곡 ${chg}개`:''}를 넣었어요`);
+  }catch(err){toast(err?.message||'악보를 넣지 못했어요')}finally{info.textContent=old;btn.disabled=false}}
 $('#sgAdd').addEventListener('click',()=>{openSong(null,{title:sgQ});$('#sfTitle').focus({preventScroll:true})});
 $('#sfCancel').addEventListener('click',()=>{for(const p of sfScores)if(p.fresh&&ASSETS)ASSETS.delete(p.id).catch(()=>{});sfScores=[];$('#sgForm').hidden=true;$('#sgList').hidden=false;repaint()});
 $('#sfDel').addEventListener('click',e=>{if(!arm('sdel',e.target,'한 번 더 누르면 삭제'))return;const id=sfEdit;$('#sgForm').hidden=true;$('#sgList').hidden=false;delWithUndo(id,'찬양을 삭제했어요')});
@@ -1549,7 +1577,7 @@ $('#sgForm').addEventListener('submit',e=>{e.preventDefault();const title=$('#sf
 let pendingSong=null,pendingConti=null;
 $('#ctDate').value=addD(today(),(7-pd(today()).getDay())%7);
 function addToConti(sid,key){const c=D[selCt];if(!c||!D[sid])return;put(selCt,{...c,songs:[...(c.songs||[]),{sid,key:key||D[sid].key||''}],updated:Date.now()});toast(`‘${D[sid].title}’을 콘티에 넣었어요`)}
-function slotsOf(c){const sl=[],miss=[];(c.songs||[]).forEach((x,i)=>{const s=D[x.sid];if(!s)return;const sc=(s.scores||[]).filter(blobUrl);if(!sc.length)miss.push(s.title);sc.forEach((p,k)=>sl.push({n:i+1,title:s.title,key:x.key||s.key||'',url:blobUrl(p),part:sc.length>1?`${k+1}/${sc.length}`:''}))});return{sl,miss}}
+function slotsOf(c){const sl=[],miss=[];(c.songs||[]).forEach((x,i)=>{const s=D[x.sid];if(!s)return;const sc=(s.scores||[]).filter(blobUrl);if(!sc.length)miss.push(s.title);sc.forEach((p,k)=>sl.push({n:i+1,sid:x.sid,pid:p.id||p.url,top:+p.top||0,title:s.title,key:x.key||s.key||'',url:blobUrl(p),part:sc.length>1?`${k+1}/${sc.length}`:''}))});return{sl,miss}}
 function rConti(){
   const cs=items('ct_').sort((a,b)=>(b.d.date||'').localeCompare(a.d.date||'')||(b.d.created||0)-(a.d.created||0));
   if(!selCt||!D[selCt])selCt=cs[0]?.id||null;
@@ -1566,7 +1594,9 @@ function rConti(){
   $('#ctPrevInfo').textContent=sl.length?`· 악보 ${sl.length}장 → A4 가로 ${pages.length}쪽`:'';
   $('#ctMiss').textContent=miss.length?`악보가 없는 곡: ${miss.join(', ')} — ‘악보 넣기’로 이미지를 넣으면 자동으로 들어가요.`:'';
   $('#ctPdf').disabled=!sl.length;
-  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4"><div class="hdr">${esc(c.name)} · ${pi+1}/${pages.length}</div>${pg.map(s=>`<div class="sl"><b>${s.n}. ${esc(s.title)}${s.key?` (${esc(s.key)})`:''}${s.part?` <span style="color:#999">${s.part}</span>`:''}</b><img src="${esc(s.url)}" alt="${esc(s.title)} 악보" data-zoom></div>`).join('')}</div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
+  $('#ctStretch').value=String(c.st??.08);
+  $('#ctPages').innerHTML=pages.length?pages.map((pg,pi)=>`<div class="a4w"><div class="a4"><img data-pg="${pi}" alt="${pi+1}쪽 미리보기" data-zoom></div><div class="crs">${pg.map(s=>`<div class="crw"><span>${s.n}. ${esc(s.title)}${s.part?' '+s.part:''}</span><span class="mut">위 자르기</span><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|-1" aria-label="덜 자르기"${s.top>0?'':' disabled'}>−</button><b>${Math.round(s.top*100)}%</b><button class="btn mini" data-top="${s.sid}|${esc(s.pid)}|1" aria-label="더 자르기"${s.top<.4?'':' disabled'}>+</button></div>`).join('')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">악보가 있는 곡을 넣으면 A4 가로 한 쪽에 2개씩 나란히 자동으로 배치돼요.</div>';
+  pages.forEach((pg,pi)=>{drawPage(c,pg,pi,pages.length,1240).then(cv=>{const im=$(`#ctPages img[data-pg="${pi}"]`);if(im&&cv)im.src=cv.toDataURL('image/jpeg',.85)}).catch(()=>{})});
 }
 $('#ctNewF').addEventListener('submit',e=>{e.preventDefault();const id=uid('ct_');put(id,{name:$('#ctName').value.trim()||'예배 콘티',date:$('#ctDate').value||today(),songs:[],created:Date.now()});selCt=id;$('#ctName').value='';if(pendingSong){const s=pendingSong;pendingSong=null;setTimeout(()=>addToConti(s),0)}toast('콘티를 만들었어요');$('#ctSong').focus()});
 $('#ctList').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b){selCt=b.dataset.ct;rConti();if(innerWidth<860)$('#ctView').scrollIntoView({block:'start',behavior:'instant'})}});
@@ -1591,17 +1621,25 @@ function trimBox(im){const W0=im.width,H0=im.height,k=Math.min(1,500/Math.max(W0
     if(x1<0)return{x:0,y:0,w:W0,h:H0};const p=2;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
     return{x:x0/k,y:y0/k,w:Math.min(W0,(x1-x0+1)/k),h:Math.min(H0,(y1-y0+1)/k)}}catch{return{x:0,y:0,w:W0,h:H0}}}
 async function loadImg(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await createImageBitmap(await r.blob())}catch{return await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('악보 이미지를 불러오지 못했어요'));i.src=u})}}
+const IMC=new Map();const imgOf=u=>{if(!IMC.has(u))IMC.set(u,loadImg(u).then(im=>({im,r:trimBox(im)})).catch(e=>{IMC.delete(u);throw e}));return IMC.get(u)};
+async function drawPage(c,pg,pi,total,W){const k=W/2480,H=Math.round(1754*k),M=14*k,gap=14*k,slotW=(W-M*2-gap)/2,tH=30*k,st=+(c.st??.08);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.textBaseline='top';g.fillStyle='#aaa';g.font=`${16*k}px "Noto Sans KR",sans-serif`;const pn=`${c.name} · ${pi+1}/${total}`;g.fillText(pn,W-M-g.measureText(pn).width,M+4*k);
+  for(let j=0;j<pg.length;j++){const s=pg[j],x=M+j*(slotW+gap),y=M;
+    g.fillStyle='#111';g.font=`700 ${22*k}px "Noto Sans KR",sans-serif`;g.fillText(`${s.n}. ${s.title}${s.key?` (${s.key})`:''}${s.part?`  ${s.part}`:''}`,x,y);
+    const{im,r:r0}=await imgOf(s.url),t=Math.min(.4,Math.max(0,s.top||0)),r={x:r0.x,y:r0.y+r0.h*t,w:r0.w,h:r0.h*(1-t)};
+    const bw=slotW,bh=H-M-y-tH,sc=Math.min(bw/r.w,bh/r.h);const w=Math.min(bw,r.w*sc*(1+st)),h=Math.min(bh,r.h*sc*(1+st));
+    g.drawImage(im,r.x,r.y,r.w,r.h,x+(bw-w)/2,y+tH,w,h)}
+  return cv}
+$('#ctStretch').addEventListener('change',e=>{const c=D[selCt];if(c)put(selCt,{...c,st:+e.target.value,updated:Date.now()})});
+$('#ctPages').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const[sid,pid,d]=b.dataset.top.split('|');const s=D[sid];if(!s)return;
+  put(sid,{...s,scores:(s.scores||[]).map(p=>(p.id||p.url)===pid?{...p,top:Math.round(Math.min(.4,Math.max(0,(+p.top||0)+d*.02))*100)/100}:p),updated:Date.now()})});
 $('#ctPdf').addEventListener('click',async()=>{const c=D[selCt];if(!c)return;const{sl}=slotsOf(c);if(!sl.length)return;const btn=$('#ctPdf');btn.disabled=true;
   try{btn.textContent='PDF 준비 중…';const{jsPDF}=await loadJsPdf();await document.fonts.load('700 30px "Noto Sans KR"').catch(()=>{});
-    const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true}),W=2480,H=1754,M=14,head=0,gap=14,slotW=(W-M*2-gap)/2,tH=30;
+    const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
     const pages=[];for(let i=0;i<sl.length;i+=2)pages.push(sl.slice(i,i+2));
     for(let pi=0;pi<pages.length;pi++){btn.textContent=`PDF 만드는 중… ${pi+1}/${pages.length}`;
-      const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
-      g.textBaseline='top';g.fillStyle='#aaa';g.font='16px "Noto Sans KR",sans-serif';const pn=`${c.name} · ${pi+1}/${pages.length}`;g.fillText(pn,W-M-g.measureText(pn).width,M+4);
-      for(let k=0;k<pages[pi].length;k++){const s=pages[pi][k],x=M+k*(slotW+gap),y=M+head;
-        g.fillStyle='#111';g.font='700 22px "Noto Sans KR",sans-serif';g.fillText(`${s.n}. ${s.title}${s.key?` (${s.key})`:''}${s.part?`  ${s.part}`:''}`,x,y);
-        const im=await loadImg(s.url),r=trimBox(im),bw=slotW,bh=H-M-y-tH,sc=Math.min(bw/r.w,bh/r.h);const w=r.w*sc,h=r.h*sc;
-        g.drawImage(im,r.x,r.y,r.w,r.h,x+(bw-w)/2,y+tH,w,h)}
+      const cv=await drawPage(c,pages[pi],pi,pages.length,2480);
       if(pi)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210,undefined,'FAST')}
     const blob=doc.output('blob'),name=`${(c.date||'').replace(/-/g,'')}_${c.name}_악보.pdf`.replace(/[\/\\:*?"<>|]/g,'');
     const dl=await use('downloads');if(!dl)throw new Error('이 보기에서는 파일을 받을 수 없어요');

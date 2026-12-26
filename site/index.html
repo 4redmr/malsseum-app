@@ -1560,7 +1560,7 @@ async function bulkScores(files){const info=$('#sgBulkInfo'),old=info.textConten
     const base=n=>n.replace(/\.[^.]+$/,'').normalize('NFC').trim(),strip=n=>n.replace(/[\s_\-.]*[(\[]?(?:p|page)?\d{1,2}[)\]]?$/i,'').trim();
     const cnt={};for(const it of list){const t=strip(base(it.name));if(t)cnt[t]=(cnt[t]||0)+1}
     const G=new Map();for(const it of list){const b=base(it.name),t=strip(b);const title=(t&&cnt[t]>1)?t:b;const num=+(b.slice(t.length).match(/\d+/)||[0])[0];if(!G.has(title))G.set(title,[]);G.get(title).push({...it,num})}
-    const find=t=>songs().find(x=>String(x.d.title).trim().toLowerCase()===t.toLowerCase());
+    const nk=t=>String(t).normalize('NFC').replace(/\s+/g,'').toLowerCase(),find=t=>songs().find(x=>nk(x.d.title)===nk(t));
     const dup=[...G.keys()].filter(find);let replace=false;
     if(dup.length)replace=confirm(`이미 있는 곡 ${dup.length}개(${dup.slice(0,3).join(', ')}${dup.length>3?' 등':''})가 있어요.\n확인: 악보를 새 파일로 바꿔요\n취소: 그 곡들은 건너뛰고 새 곡만 넣어요`);
     let done=0,n=0,tot=[...G.values()].reduce((a,v)=>a+v.length,0),add=0,chg=0;

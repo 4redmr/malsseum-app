@@ -181,7 +181,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .lgl{font-size:12px;line-height:1.4;color:var(--mut);display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.lgi{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}.lgd{flex:0 0 34px;font-weight:600;color:var(--ink)}.lgc{flex:1;min-width:0;color:var(--ink)}.lgc sup{font-size:9px;color:var(--wine2);font-weight:700}.lgc i{font-style:normal;color:var(--mut)}.lgn{flex:0 0 auto;font-variant-numeric:tabular-nums}.lgm{font-size:12px;background:none;border:0;padding:6px 0;cursor:pointer}
 #shS{position:fixed;inset:0;z-index:998;background:rgba(20,4,10,.6);display:flex;align-items:flex-end;justify-content:center}#shS[hidden]{display:none}.shbox{background:var(--card,#fff);color:var(--ink);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.shpv{max-height:52vh;overflow:auto;border-radius:10px;background:#2a0612;text-align:center}.shpv img{width:100%;display:block}
 html,body{overflow-x:clip;overscroll-behavior-x:none}main{overflow-x:clip}main.swl,main.swr{animation:swf .22s ease}@keyframes swf{from{opacity:.5}to{opacity:1}}
-.rcs{margin-top:10px}.nudge{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;margin-bottom:14px;border-radius:14px;background:rgba(240,215,160,.14);border:1px solid rgba(240,215,160,.4)}.nudge>div{flex:1;min-width:0}.nudge b{display:block;font-size:17px;color:#fff}.nudge small{font-size:12px;color:#f0d7a0}.nudge .btn{min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}.nux{background:none;border:0;color:#f0d7a0;font-size:20px;cursor:pointer;padding:0 2px}.nurow{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:10px 0}.nurow input{min-height:42px}.rcp{font-size:12px;opacity:.85;margin:-2px 0 8px}.rech{font-size:12px;color:var(--mut);margin:8px 0 0}.rech b{color:var(--ink)}.chip.rec{box-shadow:0 0 0 2px var(--gold) inset}
+.rcs{margin-top:10px}.nudge{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;margin-bottom:14px;border-radius:14px;background:rgba(240,215,160,.14);border:1px solid rgba(240,215,160,.4)}.nudge>div{flex:1;min-width:0}.nudge b{display:block;font-size:17px;color:#fff}.nudge small{font-size:12px;color:#f0d7a0}.nudge .btn{min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}.nux{background:none;border:0;color:#f0d7a0;font-size:20px;cursor:pointer;padding:0 2px}.nupush{margin:6px 0 2px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.nupush .btn{width:100%}.nupush p{margin:6px 0 0}.nurow{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:10px 0}.nurow input{min-height:42px}.rcp{font-size:12px;opacity:.85;margin:-2px 0 8px}.rech{font-size:12px;color:var(--mut);margin:8px 0 0}.rech b{color:var(--ink)}.chip.rec{box-shadow:0 0 0 2px var(--gold) inset}
 .prt{margin-bottom:6px}.prgo{width:100%;min-height:54px;font-size:18px;margin-top:12px}.prs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.prs div{padding:10px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:2px}.prs span{font-size:12px;color:var(--mut)}.prs b{font-size:19px}.prs small{font-size:11px;color:var(--mut)}
 #pray[hidden],#pray [hidden]{display:none!important}
 #pray{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 30%,#3a0c1c,#14040a 75%);color:#f6ead2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -882,8 +882,9 @@ body.praying{overflow:hidden}body.praying .toast,body.praying #toast{display:non
         <div id="nuInfo"></div>
         <div class="nurow"><label for="nuR">성경 읽기</label><input type="time" id="nuR"><label for="nuP">기도</label><input type="time" id="nuP"></div>
         <label class="chk"><input type="checkbox" id="nuOn">앱 화면에서 알려 주기</label>
-        <div class="row" style="margin-top:10px"><button class="btn gold" id="nuCal">휴대폰 캘린더 알람으로 넣기</button><button class="btn" id="nuPerm">앱 알림 켜기</button></div>
-        <p class="mut sm" id="nuHelp" style="margin-top:8px">앱이 꺼져 있을 때도 울리게 하려면 ‘휴대폰 캘린더 알람으로 넣기’를 눌러 매일 반복 일정으로 저장하세요.</p>
+        <div id="nuPushW" class="nupush"><button class="btn gold" id="nuPush">휴대폰 알림창으로 받기</button><p class="mut sm" id="nuPushI"></p></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="nuCal">휴대폰 캘린더 알람으로 넣기</button><button class="btn" id="nuPerm">앱 알림 켜기</button></div>
+        <p class="mut sm" id="nuHelp" style="margin-top:8px">‘휴대폰 알림창으로 받기’는 휴대폰에 설치한 말씀 동행 앱에서 켤 수 있어요. 앱이 꺼져 있어도 정한 시간에 알림창에 떠요.</p>
       </div>
       <div class="card">
         <h3>본문 링크 번역본</h3>
@@ -1100,7 +1101,7 @@ function recEdit(plId,list,fn){const t=today();
   for(const b in by){const B=BOOKS[b],r=D['r_'+B.id]||{},C={...(r.c||{})},H={};for(const k in C)H[k]=[...(r.h?.[k]||[C[k]])];
     for(const c of by[b]){const h=H[c]||[];fn(h,t);if(h.length){H[c]=h;C[c]=h[h.length-1]}else{delete H[c];delete C[c]}}
     put('r_'+B.id,{c:C,h:H})}}
-function hourLog(n){if(!n)return;const k='lg_'+today(),o=D[k]||{h:{}},h={...(o.h||{})},hr=new Date().getHours();h[hr]=Math.max(0,(h[hr]||0)+n);put(k,{h})}
+function hourLog(n){if(!n)return;const k='lg_'+today(),o=D[k]||{h:{}},h={...(o.h||{})},hr=new Date().getHours();h[hr]=Math.max(0,(h[hr]||0)+n);put(k,{h});if(n>0&&typeof pushDone==='function')pushDone('read')}
 const recAdd=(plId,list)=>{let n=0;recEdit(plId,list,(h,t)=>{if(h[h.length-1]!==t){h.push(t);n++}});hourLog(n)};
 const recPop=(plId,list)=>{let n=0;const t=today();recEdit(plId,list,h=>{if(h[h.length-1]===t)n++;h.pop()});hourLog(-n)};
 const HRS=[['새벽',0,6],['아침',6,9],['오전',9,12],['오후',12,18],['저녁',18,21],['밤',21,24]];
@@ -1331,8 +1332,8 @@ function nuSched(){nuT.forEach(clearTimeout);nuT=[];const N=NU();if(!N.on||!('No
   for(const[k,t,q]of[['read',N.read,'지금 성경 읽어볼까요?'],['pray',N.pray,'지금 기도할까요?']]){if(!t)continue;const d=tMin(t)-cur;if(d<=0||d>720)continue;
     nuT.push(setTimeout(async()=>{if(nudgeNow().some(x=>x.k===k)){try{const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification('말씀 동행',{body:q,tag:'nu-'+k}):new Notification('말씀 동행',{body:q})}catch(e){}}rNudge()},d*60000))}}
 function rNuCard(){const N=NU();$('#nuInfo').innerHTML=`<p class="sm" style="margin:6px 0">${N.lr?`📖 기록으로 보면 <b>${tKo(N.lr.t)}</b>쯤 가장 자주 읽으셨어요 (${N.lr.days}일 중 ${N.lr.n}일)`:'📖 읽은 시간 기록이 5일 넘게 쌓이면 읽기 시간을 찾아 드려요'}<br>${N.lp?`🙏 기도는 <b>${tKo(N.lp.t)}</b>쯤 가장 자주 하셨어요 (${N.lp.tot}번 중 ${N.lp.n}번)`:'🙏 기도 기록이 4번 넘게 쌓이면 기도 시간을 찾아 드려요'}</p>`;
-  $('#nuR').value=N.read;$('#nuP').value=N.pray;$('#nuOn').checked=N.on;const pm='Notification'in window?Notification.permission:'none';$('#nuPerm').hidden=pm==='granted'||pm==='none';}
-$('#nuCard').addEventListener('change',e=>{const n={...(ST().nudge||{})};if(e.target.id==='nuR')n.read=e.target.value;if(e.target.id==='nuP')n.pray=e.target.value;if(e.target.id==='nuOn')n.on=e.target.checked;setST({nudge:n});nuSched()});
+  $('#nuR').value=N.read;$('#nuP').value=N.pray;$('#nuOn').checked=N.on;const pm='Notification'in window?Notification.permission:'none';$('#nuPerm').hidden=pm==='granted'||pm==='none'||pushOK();const P=pushSt();$('#nuPush').textContent=P.on?'휴대폰 알림 끄기':'휴대폰 알림창으로 받기';$('#nuPush').classList.toggle('gold',!P.on);$('#nuPushI').textContent=!pushOK()?'휴대폰에 설치한 말씀 동행 앱에서 켤 수 있어요':P.on?`켜져 있어요 · ${[N.read&&'읽기 '+tKo(N.read),N.pray&&'기도 '+tKo(N.pray)].filter(Boolean).join(', ')||'시간을 정해 주세요'}`:'앱이 꺼져 있어도 정한 시간에 알림창에 떠요. 그날 이미 읽거나 기도했으면 울리지 않아요.';}
+$('#nuCard').addEventListener('change',e=>{const n={...(ST().nudge||{})};if(e.target.id==='nuR')n.read=e.target.value;if(e.target.id==='nuP')n.pray=e.target.value;if(e.target.id==='nuOn')n.on=e.target.checked;setST({nudge:n});nuSched();pushSet({sync:''});pushSync()});
 $('#nuPerm').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'앱 알림을 켰어요. 앱이 열려 있을 때 알려 드려요':'알림이 허용되지 않았어요');nuSched();rNuCard()}catch(e){toast('이 화면에서는 알림을 켤 수 없어요')}});
 $('#nuCal').addEventListener('click',async()=>{const N=NU();if(!N.read&&!N.pray)return toast('먼저 시간을 정해 주세요');const t=today().replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const ev=(k,tm,q)=>tm?['BEGIN:VEVENT','UID:malsseum-'+k+'-'+t+'@app','DTSTAMP:'+st,'DTSTART:'+t+'T'+tm.replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:'+q,'DESCRIPTION:말씀 동행','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q,'TRIGGER:PT0M','END:VALARM','END:VEVENT']:[];
@@ -1341,8 +1342,26 @@ $('#nuCal').addEventListener('click',async()=>{const N=NU();if(!N.read&&!N.pray)
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(err){if(err.name==='AbortError')return}}
   const dl=await use('downloads');if(dl){try{await dl.save({filename:name,data:blob});toast('알림 파일을 저장했어요. 열어서 캘린더에 추가하세요');return}catch(err){if(err?.code==='declined')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('알림 파일을 저장했어요. 열어서 캘린더에 추가하세요')});
+/* real phone push (installed app on netlify only) */
+const PUSHK='BO76nt5IKdu48ac_U3HndhgrXekdXHbbKVpfejFlIs9TDT0ucT-NdJRFDTVU3a33Ryg1LM4ou7C2LllOXDam6vw',PUSHL='malsseum-push';
+const pushOK=()=>/netlify\.app$/.test(location.hostname)&&'serviceWorker'in navigator&&'PushManager'in window;
+const pushSt=()=>{try{return JSON.parse(localStorage.getItem(PUSHL))||{}}catch(e){return{}}},pushSet=o=>localStorage.setItem(PUSHL,JSON.stringify({...pushSt(),...o}));
+const b64u=x=>{const p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushPost(o){const P=pushSt();if(!P.on||!P.id)return;try{await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:P.id,...o})})}catch(e){}}
+function pushTimes(){const N=NU();return{read:N.on?N.read:'',pray:N.on?N.pray:'',tz:Intl.DateTimeFormat().resolvedOptions().timeZone}}
+async function pushOn(){if(!pushOK())return toast('휴대폰에 설치한 말씀 동행 앱에서 켤 수 있어요');
+  const pm=await Notification.requestPermission();if(pm!=='granted')return toast('알림이 허용되지 않았어요. 휴대폰 설정에서 말씀 동행 알림을 허용해 주세요');
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSHK)});
+  const id=pushSt().id||(Math.random().toString(36).slice(2)+Date.now().toString(36));
+  const r=await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,sub:sub.toJSON(),...pushTimes()})});
+  if(!r.ok)return toast('알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요');pushSet({on:1,id,sync:today()});rNuCard();toast('켰어요! 정한 시간에 휴대폰 알림창으로 알려 드려요')}
+async function pushOff(){const P=pushSt();try{await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:P.id,op:'delete'})})}catch(e){}
+  try{const reg=await navigator.serviceWorker.ready;(await reg.pushManager.getSubscription())?.unsubscribe()}catch(e){}pushSet({on:0});rNuCard();toast('휴대폰 알림을 껐어요')}
+$('#nuPush').addEventListener('click',()=>{(pushSt().on?pushOff():pushOn()).catch(()=>toast('알림을 켜지 못했어요'))});
+function pushDone(k){const P=pushSt();if(!P.on||P['d_'+k]===today())return;pushSet({['d_'+k]:today()});pushPost({[k==='read'?'doneRead':'donePray']:today()})}
+function pushSync(){const P=pushSt();if(!P.on)return;const T=pushTimes(),key=JSON.stringify(T);if(P.sync===today()&&P.last===key)return;pushSet({sync:today(),last:key});pushPost(T)}
 setInterval(()=>{if(view==='home')rNudge()},300000);
-function rHome(){rTmHome();rNudge();nuSched();rLog();
+function rHome(){rTmHome();rNudge();nuSched();pushSync();rLog();
   const S=stats(),ps=plans().map(x=>PI(x.id));
   let h;
   if(!ps.length)h=`<div class="today-lbl">${fmt(today())}</div><div class="portion">오늘부터 말씀을<br>함께 읽어요</div><p class="mut">읽기표를 만들면 매일 읽을 분량을 여기서 알려드려요. 여러 개를 동시에 써도 돼요.</p><a class="btn gold" href="#plan">읽기표 만들기</a>`;
@@ -2318,7 +2337,7 @@ function prShow(){const P=ST().prayOn;if(!P){$('#pray').hidden=true;document.bod
 $('#prStart').addEventListener('click',()=>{setST({prayOn:{at:Date.now(),goal:ST().prGoal||10}});try{document.documentElement.requestFullscreen?.()}catch(e){}prLock();prShow()});
 $('#prEnd').addEventListener('click',()=>{const P=ST().prayOn;if(!P)return;const s=Math.floor((Date.now()-P.at)/1000);
   if(s<P.goal*60&&Date.now()-prArm>3000){prArm=Date.now();$('#prEnd').textContent='한 번 더 누르면 마쳐요';setTimeout(()=>$('#prEnd').textContent='기도 마침',3000);return}
-  $('#prEnd').textContent='기도 마침';if(s>=5)put(uid('ps_'),{at:P.at,sec:s,goal:P.goal});setST({prayOn:null});prWL?.release?.();prWL=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}prShow();toast(`${Math.max(1,Math.round(s/60))}분 기도했어요. 주님과 함께한 시간이에요`)});
+  $('#prEnd').textContent='기도 마침';if(s>=5){put(uid('ps_'),{at:P.at,sec:s,goal:P.goal});pushDone('pray')}setST({prayOn:null});prWL?.release?.();prWL=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}prShow();toast(`${Math.max(1,Math.round(s/60))}분 기도했어요. 주님과 함께한 시간이에요`)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ST().prayOn)prLock()});
 function rPrayer(){rPrTimer();
   const ps=items('p_');const open=ps.filter(x=>!x.d.answered),ans=ps.filter(x=>x.d.answered);

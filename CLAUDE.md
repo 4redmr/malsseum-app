@@ -13,7 +13,9 @@
 
 ## 배포 (Claude가 직접)
 - 사이트: **https://malsseum-walk.netlify.app** (넷리파이 사이트 id `c4d078a4-53de-4be6-94c0-3540dea033fd`, 2026-12-30 만듦).
-- 사용자가 넷리파이 개인 열쇠를 환경의 network secret(api.netlify.com)으로 넣어 두었다. `./deploy.sh`가 `site/`를 zip으로 묶어 넷리파이 API로 올린다(헤더에는 `proxy-injected`를 넣으면 프록시가 진짜 열쇠로 바꾼다).
+- 사용자가 넷리파이 개인 열쇠를 환경의 network secret(api.netlify.com)으로 넣어 두었다. `./deploy.sh`가 넷리파이 CLI로 `site/`와 함수를 올린다(토큰 자리에 `proxy-injected`를 넣으면 프록시가 진짜 열쇠로 바꾼다).
+- **휴대폰 알림(웹 푸시)**: `netlify/functions/push-sub.mjs`(`/api/push`, 알림 신청 저장 → Netlify Blobs `push` 저장소), `push-tick.mjs`(5분마다, 정한 시간이 되면 web-push 발송). VAPID 공개키는 앱 코드(`PUSHK`)에, 비밀키는 넷리파이 사이트 환경변수 `VAPID_PRIVATE`에만 있다(무료 요금제라 scopes 지정 없이 넣음). 비밀키를 채팅·커밋에 쓰지 않는다.
+- `deploy.sh`는 넷리파이 CLI로 올린다(zip API로 올리면 함수가 빠진다).
 - 순서: 아티팩트 고치기 → `build.py` → `sw.js` 버전 올리기 → 커밋·푸시 → `./deploy.sh` → 실제 주소를 Playwright로 열어 확인. zip을 사용자에게 보낼 필요는 없다.
 - API로 새로 만든 사이트는 방문자 보호(sso_login)가 켜져 401이 났다. `PATCH /sites/{id} {"sso_login":false}`로 껐다. 새 사이트를 만들면 같은 확인을 한다.
 - 같은 넷리파이 계정에 나의 시간(namun-sigan), desk-compass가 있다. 건드리지 않는다.

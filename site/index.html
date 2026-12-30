@@ -418,7 +418,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
         <div class="card" id="hBooks"></div>
       </div>
       <div>
-        <h3>최근 읽은 달력</h3>
+        <h3>읽은 달력 · 누적</h3>
         <div class="cal" id="heat"></div>
         <p class="mut sm" style="margin-top:8px" id="heatCap"></p>
         <h3 style="margin-top:20px">구약 · 신약</h3>
@@ -1244,13 +1244,14 @@ function rHome(){rTmHome();rLog();
   $('#shO').innerHTML=BOOKS.slice(0,39).map(sp).join('');
   $('#shN').innerHTML=BOOKS.slice(39).map(sp).join('');
   const v=verseOfDay();$('#vText').textContent=v[1];$('#vRef').textContent=v[0];
-  const t=today(),end=addD(t,6-pd(t).getDay()),st=addD(end,-83);let cells='',tot=0,days=0;
-  for(let i=0;i<84;i++){const d=addD(st,i),c=S.byDate[d]||0,a=S.act.has(d);if(d<=t){tot+=c;if(a)days++}}
-  const wk=calAll?12:5,cs=addD(end,-wk*7+1);
+  const t=today(),end=addD(t,6-pd(t).getDay());let cells='',tot=0,days=0;
+  const first=[...S.act,...Object.keys(S.byDate)].filter(d=>d&&d<=t).sort()[0]||t;
+  for(const d of S.act)if(d<=t)days++;for(const d in S.byDate)if(d<=t)tot+=S.byDate[d];
+  const allW=Math.max(5,Math.ceil((diffD(first,end)+1)/7)),wk=calAll?allW:5,cs=addD(end,-wk*7+1);
   for(let i=0;i<wk*7;i++){const d=addD(cs,i),c=S.byDate[d]||0,a=S.act.has(d),dd=pd(d).getDate(),fut=d>t;
     const l=fut?0:c>=6?3:c>=3?2:(c>0||a)?1:0;cells+=`<i data-l="${l}" class="${d===t?'t':''}${fut?' f':''}" title="${fmt(d)} · ${c}장"><s>${dd===1||i===0?(pd(d).getMonth()+1)+'/':''}${dd}</s><b>${fut?'':c?c+'장':a?'✓':''}</b></i>`}
-  $('#heat').innerHTML='<div class="calh">'+['일','월','화','수','목','금','토'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="calg">'+cells+`</div><button class="lnk lgm" id="calMore">${calAll?'최근 5주만 보기':'12주 모두 보기'}</button>`;
-  $('#heatCap').textContent=`최근 12주 동안 ${days}일 읽었고, 성경 ${tot}장을 체크했어요.`+(S.pace?` 하루 평균 ${S.pace.toFixed(1)}장 (최근 30일).`:'');
+  $('#heat').innerHTML='<div class="calh">'+['일','월','화','수','목','금','토'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="calg">'+cells+`</div><button class="lnk lgm" id="calMore">${calAll?'최근 5주만 보기':allW>5?'처음부터 전체 보기 ('+allW+'주)':''}</button>`;
+  $('#heatCap').textContent=`${fmt(first)}부터 지금까지 ${days}일 읽었고, 성경 ${tot}장을 체크했어요.`+(S.pace?` 하루 평균 ${S.pace.toFixed(1)}장 (최근 30일).`:'');
   $('#tbars').innerHTML=[['구약',S.ot,OTN],['신약',S.nt,NTN],['전체',S.n,TOTAL]].map(([a,b,c])=>`<div><span>${a}</span><div class="bar"><i style="width:${b/c*100}%"></i></div><b>${Math.round(b/c*100)}%</b></div>`).join('');
   const rb=items('bk_').filter(x=>x.d.status==='reading').slice(0,4);
   $('#hBooks').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">읽고 있는 책</h3><a class="lnk" href="#library">서재 열기</a></div>`+(rb.length?rb.map(({id,d})=>`<a class="hb" href="#library" data-hb="${id}">${cover(d)}<div style="flex:1"><b>${esc(d.title)}</b><div class="bar" style="height:6px;margin-top:6px"><i style="width:${d.pages?Math.min(100,(d.cur||0)/d.pages*100):0}%"></i></div><span class="mut sm">${d.pages?`${d.cur||0}/${d.pages}쪽`:esc(d.author||'')}</span></div></a>`).join(''):`<p class="mut sm" style="margin-top:8px">서재에 책을 추가하면 여기에 보여요.</p>`);

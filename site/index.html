@@ -842,13 +842,14 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
     <div>
       <div class="card">
         <h3>백업하기</h3>
-        <p class="mut sm">읽기표, 읽기 기록, 노트, 서재, 기도 제목, 암송 구절을 한 파일로 저장해요. 사진은 계정에 따로 보관돼요.</p>
-        <div class="row"><button class="btn pri" id="bkDown">백업 파일 받기</button><button class="btn" id="bkCopy">백업 내용 복사</button></div>
+        <p class="mut sm">읽기표, 읽기 기록, 노트, 서재, 기도 제목, 암송, 찬양·콘티를 한 파일로 저장해요. <b>악보·사진까지 함께</b> 담으려면 첫 번째 버튼을 누르세요.</p>
+        <div class="row"><button class="btn pri" id="bkZip">악보·사진까지 백업 (zip)</button><button class="btn" id="bkDown">글 기록만 백업</button><button class="btn" id="bkCopy">백업 내용 복사</button></div>
+        <p class="mut sm" id="bkInfo" style="margin-top:6px"></p>
       </div>
       <div class="card">
         <h3>복원하기</h3>
         <label for="rsTxt">백업 내용 붙여넣기</label><textarea id="rsTxt" placeholder='{"app":"말씀 동행", ...}'></textarea>
-        <input id="rsFile" type="file" accept=".json,application/json" style="margin-top:8px">
+        <label for="rsFile" style="margin-top:10px">또는 백업 파일 고르기 (.zip 또는 .json)</label><input id="rsFile" type="file" accept=".json,.zip,application/json,application/zip">
         <div class="row" style="margin-top:10px"><button class="btn pri" id="rsGo">복원(합치기)</button></div>
       </div>
       <div class="card">
@@ -2153,8 +2154,22 @@ $('#migBtn').addEventListener('click',()=>{const L=lsGet(LSL)||{};let n=0;for(co
 const backup=()=>JSON.stringify({app:'말씀 동행',saved:today(),data:D},null,1);
 $('#bkDown').addEventListener('click',async()=>{const dl=await use('downloads');if(dl){try{await dl.save({filename:'말씀동행_백업_'+today()+'.json',data:backup()});toast('백업 파일을 저장했어요');return}catch(e){}}copy(backup(),'파일 받기를 쓸 수 없어 내용을 복사했어요')});
 $('#bkCopy').addEventListener('click',()=>copy(backup(),'백업 내용을 복사했어요. 메모장 등에 붙여 넣어 보관하세요'));
-$('#rsFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('#rsTxt').value=await f.text();toast('파일을 불러왔어요. 복원을 눌러 주세요')}});
-$('#rsGo').addEventListener('click',()=>{let o;try{o=JSON.parse($('#rsTxt').value)}catch{return toast('백업 내용을 읽을 수 없어요')}const data=o?.data||o;if(!data||typeof data!=='object')return toast('백업 형식이 아니에요');
+function blobRefs(o,out=new Map()){if(o&&typeof o==='object'){if(Array.isArray(o))o.forEach(x=>blobRefs(x,out));else{if(typeof o.id==='string'&&'url' in o&&!out.has(o.id))out.set(o.id,o);for(const k in o)if(o[k]&&typeof o[k]==='object')blobRefs(o[k],out)}}return out}
+$('#bkZip').addEventListener('click',async()=>{const b=$('#bkZip'),info=$('#bkInfo');b.disabled=true;try{const JSZip=await loadJsZip(),z=new JSZip(),refs=[...blobRefs(D).values()];let k=0,miss=0;
+  for(const r of refs){info.textContent=`악보·사진 담는 중… ${++k}/${refs.length}`;try{const res=await fetch(blobUrl(r));if(!res.ok)throw 0;const bl=await res.blob();z.file('files/'+r.id.replace(/[^\w-]/g,'_')+'.'+((bl.type.split('/')[1]||'jpg').replace('jpeg','jpg')),bl)}catch{miss++}}
+  z.file('data.json',backup());info.textContent='파일로 묶는 중…';const out=await z.generateAsync({type:'blob'}),name='말씀동행_전체백업_'+today()+'.zip';
+  const dl=await use('downloads');let ok=false;if(dl){try{await dl.save({filename:name,data:out});ok=true}catch{}}if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  info.textContent=`글 기록과 악보·사진 ${refs.length-miss}장을 담았어요 (${(out.size/1048576).toFixed(1)}MB)${miss?` · 못 담은 사진 ${miss}장`:''}. 휴대폰 ‘내 파일 → 다운로드’에 저장돼요.`;toast('전체 백업 파일을 저장했어요')}catch(e){toast('백업을 만들지 못했어요'+(e?.message?': '+e.message:''));info.textContent=''}finally{b.disabled=false}});
+let rsZipFiles=null;
+$('#rsFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;rsZipFiles=null;
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{const JSZip=await loadJsZip(),z=await JSZip.loadAsync(f),dj=z.file('data.json');if(!dj)return toast('말씀 동행 백업 zip이 아니에요');$('#rsTxt').value=await dj.async('string');rsZipFiles=z;toast(`백업을 불러왔어요 (악보·사진 ${Object.keys(z.files).filter(n=>n.startsWith('files/')&&!z.files[n].dir).length}장). 복원을 눌러 주세요`)}catch{toast('zip 파일을 열지 못했어요')}}
+  else{$('#rsTxt').value=await f.text();toast('파일을 불러왔어요. 복원을 눌러 주세요')}});
+$('#rsGo').addEventListener('click',async()=>{let o;try{o=JSON.parse($('#rsTxt').value)}catch{return toast('백업 내용을 읽을 수 없어요')}const data=o?.data||o;if(!data||typeof data!=='object')return toast('백업 형식이 아니에요');
+  if(rsZipFiles){const z=rsZipFiles,refs=new Map(),byId={};for(const k in data)if(!D[k])blobRefs(data[k],refs);for(const n in z.files){const m=n.match(/^files\/(.+)\.\w+$/);if(m)byId[m[1]]=n}
+    if(!ASSETS)return toast('사진을 넣을 수 없는 상태예요');const btn=$('#rsGo');btn.disabled=true;let k=0,okN=0;const map={};
+    try{for(const[id,r]of refs){const n=byId[id.replace(/[^\w-]/g,'_')];if(!n)continue;btn.textContent=`악보·사진 넣는 중… ${++k}`;try{const bl=await z.file(n).async('blob');const nu=await upload(new File([bl],n.split('/').pop(),{type:/png$/.test(n)?'image/png':'image/jpeg'}),4000);map[id]=nu;okN++}catch{}}}
+    finally{btn.disabled=false;btn.textContent='복원(합치기)'}
+    const fix=x=>{if(x&&typeof x==='object'){if(Array.isArray(x))x.forEach(fix);else{if(typeof x.id==='string'&&'url' in x&&map[x.id]){const nu=map[x.id];x.id=nu.id;x.url=nu.url}for(const kk in x)if(x[kk]&&typeof x[kk]==='object')fix(x[kk])}}};fix(data);rsZipFiles=null;toast(`악보·사진 ${okN}장을 넣었어요`)}
   let n=0;for(const k in data){if(!/^(settings|plan_|pl_|r_|n_|p_|v_|bk_|sg_|ct_|pin_)/.test(k)||!data[k]||typeof data[k]!=='object')continue;
     if(k.startsWith('r_')&&D[k])put(k,{c:{...data[k].c,...D[k].c}});
     else if(k.startsWith('pl_')&&D[k])put(k,{...data[k],...D[k],done:{...data[k].done,...D[k].done}});

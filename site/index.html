@@ -1572,7 +1572,7 @@ function rSongs(){setTimeout(scanQ,300);
   $('#sgList').innerHTML=list.length?list.map(({id,d})=>{const yt=(d.yt||[]).filter(x=>isYt(x.url)),sc=(d.scores||[]).filter(blobUrl);
     return `<div class="sg"><div class="row nw" style="justify-content:space-between;align-items:flex-start"><div><div class="tt">${d.fav?'<span style="color:var(--gold)">★</span> ':''}${esc(d.title)}</div><div class="mut sm">${esc(d.artist||'')}</div></div>${d.key?`<span class="kb">${esc(d.key)}</span>`:''}</div>
       <div class="row">${yt.length?`<a class="btn yt" href="${esc(yt[0].url)}" target="_blank" rel="noopener">▶ 유튜브로 듣기</a>`:`<a class="btn" href="${esc(findLinks(d.title,d.artist)[0][1])}" target="_blank" rel="noopener">유튜브에서 찾기</a>`}${yt.slice(1).map((x,i)=>`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||'영상 '+(i+2))}</a>`).join('')}</div>
-      ${sc.length?`<div class="sth">${sc.map(p=>{const q=qOf(blobUrl(p));return`<span class="sthi${q?.lv?' lowq':''}"><img src="${esc(blobUrl(p))}" alt="${esc(d.title)} 악보" loading="lazy" data-zoom>${q?.lv?`<em>${q.lv>1?'화질 많이 낮음':'화질 낮음'}</em>`:''}</span>`}).join('')}</div>${qLow(d).length?`<p class="qwarn">⚠ 악보 그림이 작아서(가로 ${Math.min(...qLow(d).map(q=>q.w))}px) 인쇄하면 흐릴 수 있어요. 더 큰 파일이 있으면 ‘수정 · 악보 넣기’에서 바꿔 주세요.</p>`:''}`:''}
+      ${sc.length?`<div class="sth">${sc.map(p=>{const q=qOf(blobUrl(p));return`<span class="sthi${q?.lv?' lowq':''}"><img src="${esc(blobUrl(p))}" alt="${esc(d.title)} 악보" loading="lazy" data-zoom>${q?.lv?`<em>${q.blur?(q.lv>1?'많이 흐림':'흐림'):'작음'}</em>`:''}</span>`}).join('')}</div>${qLow(d).length?`<p class="qwarn">⚠ ${qLow(d).some(q=>q.blur)?'악보 그림이 흐릿해서':`악보 그림이 너무 작아서(가로 ${Math.min(...qLow(d).map(q=>q.w))}px)`} 인쇄하면 잘 안 보일 수 있어요. 더 선명한 파일이 있으면 ‘수정 · 악보 넣기’에서 바꿔 주세요.</p>`:''}`:''}
       ${(d.links||[]).length?`<div class="row">${d.links.map(x=>`<a class="lnk" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label||host(x.url))} ↗</a>`).join('')}</div>`:''}
       ${d.lyrics?`<details><summary class="sm">가사 · 메모</summary><div class="pre">${esc(d.lyrics)}</div></details>`:''}
       ${(d.tags||[]).length?`<div class="chips">${d.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
@@ -1749,9 +1749,12 @@ function trimBox(im){const W0=im.width,H0=im.height,k=Math.min(1,500/Math.max(W0
 async function loadImg(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await createImageBitmap(await r.blob())}catch{return await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('악보 이미지를 불러오지 못했어요'));i.src=u})}}
 const QC=new Map();let qBusy=false;
 function qOf(u){return QC.get(u)}
+function sharpOf(im){try{const k=Math.min(1,500/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;let st=0,wk=0;
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const i=y*w+x,v=Math.max(Math.abs(L[i+1]-L[i]),Math.abs(L[i+w]-L[i]));if(v>100)st++;else if(v>25)wk++}return st/Math.max(1,wk)}catch{return 1}}
 function qLow(d){return(d.scores||[]).filter(blobUrl).map(p=>QC.get(blobUrl(p))).filter(q=>q&&q.lv)}
 async function scanQ(){if(qBusy)return;qBusy=true;let n=0;try{for(const{d}of songs())for(const p of(d.scores||[]).filter(blobUrl)){const u=blobUrl(p);if(QC.has(u))continue;
-  try{const{im,r}=await imgOf(u);const sc=Math.min(1219/r.w,1690/r.h);QC.set(u,{w:Math.round(r.w),h:Math.round(r.h),W:im.width,lv:sc>2.2?2:sc>1.5?1:0});n++}catch{QC.set(u,{lv:0,err:1})}}}finally{qBusy=false}
+  try{const{im,r}=await imgOf(u);const sh=sharpOf(im),small=r.w<330?2:r.w<380?1:0,blur=sh<.08?2:sh<.2?1:0;QC.set(u,{w:Math.round(r.w),h:Math.round(r.h),W:im.width,sh,blur,small,lv:Math.max(small,blur)});n++}catch{QC.set(u,{lv:0,err:1})}}}finally{qBusy=false}
   if(n){if(wTab==='songs'&&!$('#sgList').hidden)rSongs();else rDupBtn()}}
 const IMC=new Map();const imgOf=u=>{if(!IMC.has(u))IMC.set(u,loadImg(u).then(im=>({im,r:trimBox(im)})).catch(e=>{IMC.delete(u);throw e}));return IMC.get(u)};
 async function drawPage(c,pg,pi,total,W){const k=W/2480,H=Math.round(1754*k),M=14*k,gap=14*k,slotW=(W-M*2-gap)/2,tH=30*k,st=+(c.st??.08);

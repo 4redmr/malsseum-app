@@ -173,6 +173,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .bk.done{background:color-mix(in srgb,var(--gold) 16%,var(--bg))}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:12px}
 .ch{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;text-decoration:none;font-size:15px}
+.chs.cc{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.chs.cc .ch{border-radius:50%;aspect-ratio:1;min-height:0;border:2px solid #e3c27a;font-weight:700}.chs.cc .ch.sel{outline:3px solid var(--wine2);outline-offset:2px;border-style:dashed}.chhint{font-size:13px;color:var(--mut);margin:10px 0 0}
 .ch.r{background:#f0d7a0;border-color:#e3c27a;color:#2a1a08;font-weight:700;position:relative}.ch.r2{background:var(--gold);border-color:var(--gold)}.ch.r3{background:#a8741f;border-color:#a8741f;color:#fff}.ch .cn{position:absolute;top:-6px;right:-5px;background:var(--wine2);color:#fff;font-style:normal;font-size:10px;line-height:1;padding:3px 5px;border-radius:8px}
 .rcs{margin-top:10px}.rcw{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:thin}.rc{flex:0 0 auto;min-width:46px;height:46px;border-radius:23px;border:2px solid var(--gold);background:transparent;color:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0 6px}.rc small{font-size:10px;font-weight:500;opacity:.85;margin-bottom:2px}.rc.on{background:var(--gold);color:#2a1a08}.rc.ex{border-style:dotted}.rc.more{border-style:dashed;font-weight:500;font-size:13px;opacity:.85}.rcm{font-size:13px;opacity:.9;margin:2px 0 8px}.rcall{min-height:40px}
 .rbox{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--wine2);color:#fff}.rbox .rc{color:#fff}.rbox .rc.on{color:#2a1a08}
@@ -1390,18 +1391,19 @@ async function printPlan(I){
 /* BIBLE */
 let selBook=null,bkFilter='all',openMode=false;
 const FILTERS=[['all','전체'],['ot','구약'],['nt','신약'],['O율법서','율법서'],['O역사서','역사서'],['O시가서','시가서'],['O대선지서','대선지서'],['O소선지서','소선지서'],['N복음서','복음서'],['N바울서신','바울서신'],['N일반서신','일반서신']];
+let chSel=null;
 function rBible(){
   if(!selBook){selBook=(BOOKS.find(B=>{const k=Object.keys(readMap(B)).length;return k>0&&k<B.ch})||BOOKS[0]).id}
   $('#bkFilter').innerHTML=FILTERS.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bkFilter}">${n}</button>`).join('');
   const list=BOOKS.filter(B=>bkFilter==='all'||(bkFilter==='ot'&&!B.nt)||(bkFilter==='nt'&&B.nt)||bkFilter===(B.nt?'N':'O')+B.cat);
   $('#books').innerHTML=list.map(B=>{const k=Object.keys(readMap(B)).length;return `<button class="bk${k>=B.ch?' done':''}" data-b="${B.id}" aria-pressed="${B.id===selBook}"><b>${B.name}</b><span>${k}/${B.ch}장</span><div class="bar"><i style="width:${k/B.ch*100}%"></i></div></button>`}).join('');
   const B=BI[selBook],r=readMap(B),k=Object.keys(r).length;
-  const chs=Array.from({length:B.ch},(_,i)=>{const c=i+1,n=cntOf(B,c),on=n>0,cl=on?' r'+(n>=3?' r3':n===2?' r2':''):'',bd=n>=2?`<i class="cn">${n}</i>`:'';return openMode?`<a class="ch${cl}" href="${url(B.i,c)}" target="_blank" rel="noopener">${c}${bd}</a>`:`<button class="ch${cl}" data-c="${c}" aria-pressed="${on}" title="${on?n+'번 읽음 · 마지막 '+r[c]:''}">${c}${bd}</button>`}).join('');
+  const chs=Array.from({length:B.ch},(_,i)=>{const c=i+1,n=cntOf(B,c),on=n>0,cl=(on?' r'+(n>=3?' r3':n===2?' r2':''):'')+(chSel&&chSel.b===B.id&&chSel.c===c?' sel':''),bd=n>=2?`<i class="cn">${n}</i>`:'';return openMode?`<a class="ch${cl}" href="${url(B.i,c)}" target="_blank" rel="noopener">${c}${bd}</a>`:`<button class="ch${cl}" data-c="${c}" aria-pressed="${on}" title="${on?n+'번 읽음 · 마지막 '+r[c]:''}">${c}${bd}</button>`}).join('');
   $('#bkDetail').innerHTML=`
    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${B.name}</h2><span class="tag">${B.nt?'신약':'구약'} · ${B.cat}</span></div>
    <dl class="meta"><dt>주제</dt><dd>${B.th}</dd><dt>전통적 저자</dt><dd>${B.au}</dd><dt>분량</dt><dd>${B.ch}장 · 성경 ${B.i+1}번째 책</dd><dt>진도</dt><dd>${k}/${B.ch}장 읽음 (${Math.round(k/B.ch*100)}%)${(lv=>lv>=1?` · <b>${lv}독 완료</b>`:'')(Math.min(...Array.from({length:B.ch},(_,i)=>cntOf(B,i+1))))}</dd></dl>
    <div class="chips"><button class="chip" data-m="0" aria-pressed="${!openMode}">탭해서 읽음 체크</button><button class="chip" data-m="1" aria-pressed="${openMode}">탭해서 본문 열기</button></div>
-   <div class="chs">${chs}</div>
+   ${openMode?'':`<p class="chhint">${chSel&&chSel.b===B.id?`<b>${chSel.c}장부터</b> · 마지막으로 읽은 장을 누르세요 (한 장만이면 같은 장을 한 번 더)`:'처음 읽은 장과 마지막 읽은 장을 차례로 누르면 그 사이가 모두 체크돼요'}</p>`}<div class="chs cc">${chs}</div>
    <div class="row" style="margin-top:14px">
      <button class="btn" id="bAll">${k>=B.ch?'이 책 한 번 더 읽음':'나머지 모두 읽음'}</button>
      <button class="btn" id="bPrev"${B.i?'':' disabled'}>이전 책</button><button class="btn" id="bNext"${B.i<65?'':' disabled'}>다음 책</button>
@@ -1409,10 +1411,15 @@ function rBible(){
    </div>`;
 }
 $('#bkFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bkFilter=b.dataset.f;rBible()}});
-$('#books').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){selBook=b.dataset.b;rBible();if(innerWidth<860)$('#bkDetail').scrollIntoView({block:'start'})}});
+$('#books').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){selBook=b.dataset.b;chSel=null;rBible();if(innerWidth<860)$('#bkDetail').scrollIntoView({block:'start'})}});
 $('#bkDetail').addEventListener('click',e=>{
   const B=BI[selBook],b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c){const c=+b.dataset.c,h=histOf(B,c);if(h[h.length-1]===today()){recPop(null,[[B.i,c]]);toast(`${B.ab} ${c}장 오늘 체크를 풀었어요`)}else{recAdd(null,[[B.i,c]]);toast(h.length?`${B.ab} ${c}장 · ${h.length+1}번째 읽음`:`${B.ab} ${c}장 읽음`)}}
+  if(b.dataset.c){const c=+b.dataset.c,t=today();
+    if(!chSel||chSel.b!==B.id){chSel={b:B.id,c};rBible();return}
+    const a=Math.min(chSel.c,c),z=Math.max(chSel.c,c);chSel=null;const L=[];for(let k=a;k<=z;k++)L.push([B.i,k]);
+    const allT=L.every(([,k])=>{const h=histOf(B,k);return h[h.length-1]===t});
+    if(allT){recPop(null,L);toast(`${B.ab} ${a===z?a:a+'–'+z}장 오늘 체크를 풀었어요`,()=>recAdd(null,L))}
+    else{const add=L.filter(([,k])=>{const h=histOf(B,k);return h[h.length-1]!==t});recAdd(null,add);toast(`${B.ab} ${a===z?a:a+'–'+z}장 · ${add.length}장 체크했어요`,()=>recPop(null,add))}}
   else if(b.dataset.m){openMode=b.dataset.m==='1';rBible()}
   else if(b.id==='bAll'){const old=D['r_'+B.id],lv=Math.min(...Array.from({length:B.ch},(_,i)=>cntOf(B,i+1))),L=range(B.id,B.id).filter(([,c])=>cntOf(B,c)===lv);recAdd(null,L);toast(`${B.name} ${L.length}장을 체크했어요`,()=>{if(old)put('r_'+B.id,old);else del('r_'+B.id)})}
   else if(b.id==='bPrev'){selBook=BOOKS[B.i-1].id;rBible()}

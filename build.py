@@ -46,7 +46,8 @@ SHIM = r'''<link rel="manifest" href="manifest.webmanifest">
 rep('<title>말씀 동행</title>\n', '<title>말씀 동행</title>\n' + SHIM)
 
 # 이 버전에 없는 기능 숨기기: 함께 읽기 방, AI 성경공부, 공유 버튼
-rep('<a href="#together">함께</a>', '')
+rep("more:[['together','함께'],", 'more:[')
+rep('<a href="#together" data-g="more">더보기</a>', '<a href="#quiz" data-g="more">더보기</a>')
 rep("['ask','AI 성경공부'],", '')
 rep('</style>\n<style id="wcCss">',
     '#hTeam,[data-nshare],[data-psh],[data-pshare],#migrate{display:none!important}\n.netlify #toast{bottom:84px}.netlify body{padding-bottom:70px}\n</style>\n<style id="wcCss">')

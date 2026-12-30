@@ -387,7 +387,7 @@ body.praying{overflow:hidden}body.praying .toast,body.praying #toast{display:non
     <div class="brand">말씀 동행</div>
     <span id="sync">준비 중</span>
     <nav id="nav" aria-label="메뉴">
-      <a href="#home" data-g="read">읽기</a><a href="#memory">암송</a><a href="#notes">묵상노트</a><a href="#worship">찬양</a><a href="#library">서재</a><a href="#prayer">기도</a><a href="#quiz" data-g="more">더보기</a>
+      <a href="#home" data-g="read">읽기</a><a href="#memory">암송</a><a href="#prayer">기도</a><a href="#notes">묵상노트</a><a href="#library">서재</a><a href="#worship">찬양</a><a href="#quiz" data-g="more">더보기</a>
     </nav>
   </div>
   <nav id="subnav" class="subnav" aria-label="세부 메뉴" hidden></nav>
@@ -2282,13 +2282,13 @@ function rPrayer(){rPrTimer();
   const list=(pFil==='open'?open:pFil==='ans'?ans:ps).sort((a,b)=>(b.d.date||'').localeCompare(a.d.date||''));
   $('#pList').innerHTML=list.length?list.map(({id,d})=>{const n=diffD(d.date,today())+1;
     return `<div class="it${d.answered?' ans':''}"><div class="hd"><span class="tag">${esc(d.cat)}</span><span class="mut sm">${d.answered?`${fmt(d.answered)} 응답 · ${diffD(d.date,d.answered)+1}일 기도`:`${fmt(d.date)}부터 · ${n}일째`}</span></div><div class="pre">${esc(d.text)}</div>${d.answer?`<div class="fld"><b>응답</b><div class="pre">${esc(d.answer)}</div></div>`:''}
-    ${pAns===id?`<label for="pAnsT">어떻게 응답하셨나요? (선택)</label><textarea id="pAnsT"></textarea><div class="acts"><button class="btn pri" data-ansok="${id}">응답 기록</button><button class="btn" data-anscancel="1">취소</button></div>`:`<div class="acts">${d.answered?`<button class="btn" data-reopen="${id}">다시 기도하기</button>`:`<button class="btn" data-ans="${id}">응답됐어요</button><button class="btn" data-psh="${id}">공유</button><button class="btn" data-pshare="${id}">함께 기도 부탁</button>`}<button class="btn warn" data-del="${id}">삭제</button></div>`}</div>`}).join(''):`<div class="empty">${pFil==='ans'?'응답 기록이 여기에 쌓여요.':'기도 제목을 적어 보세요.'}</div>`;
+    ${pAns===id?`<label for="pAnsT">어떻게 응답하셨나요? (선택)</label><textarea id="pAnsT"></textarea><div class="acts"><button class="btn pri" data-ansok="${id}">응답 기록</button><button class="btn" data-anscancel="1">취소</button></div>`:`<div class="acts">${d.answered?`<button class="btn" data-reopen="${id}">다시 기도하기</button>`:`<button class="btn" data-ans="${id}">응답됐어요</button><button class="btn" data-prsh="${id}">공유</button><button class="btn" data-pshare="${id}">함께 기도 부탁</button>`}<button class="btn warn" data-del="${id}">삭제</button></div>`}</div>`}).join(''):`<div class="empty">${pFil==='ans'?'응답 기록이 여기에 쌓여요.':'기도 제목을 적어 보세요.'}</div>`;
 }
 $('#pForm').addEventListener('submit',e=>{e.preventDefault();const text=$('#pTxt').value.trim();if(!text)return toast('기도 제목을 적어 주세요');put(uid('p_'),{text,cat:$('#pCat').value,date:today(),answered:null,answer:''});$('#pTxt').value='';pFil='open';toast('기도 제목을 추가했어요')});
 $('#pFilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pFil=b.dataset.pf;rPrayer()}});
 $('#pList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
   if(s.pshare){tmShare(D[s.pshare].text,'','p');return}
-  if(s.psh){const d=D[s.psh];openShare({kind:'기도 제목 · '+d.cat,title:'',sub:d.answered?`${fmt(d.date)}부터 기도 · ${fmt(d.answered)} 응답`:`${fmt(d.date)}부터 기도 중`,text:d.text+(d.answered&&d.answer?`
+  if(s.prsh){const d=D[s.prsh];openShare({kind:'기도 제목 · '+d.cat,title:'',sub:d.answered?`${fmt(d.date)}부터 기도 · ${fmt(d.answered)} 응답`:`${fmt(d.date)}부터 기도 중`,text:d.text+(d.answered&&d.answer?`
 
 [응답]
 ${d.answer}`:''),date:fmt(today())});return}

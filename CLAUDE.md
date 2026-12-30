@@ -7,17 +7,17 @@
 - 앱 파일은 `site/` 폴더에 있다(`netlify.toml`이 넷리파이에 이 폴더를 올리라고 알려 준다). `build.py <아티팩트 index.html>`이 `site/index.html`을 새로 만든다:
   - `window.claude`를 기기 저장용으로 바꿔 끼운다(기록은 localStorage, 사진은 Cache Storage의 `/_blob/<id>`, 받기는 일반 다운로드).
   - 이 버전에 없는 기능은 숨긴다: 함께 읽기 방, AI 성경공부, 공유 버튼.
-  - netlify.app에서 열리면 `html.netlify`를 붙여 하단 "Powered by Netlify" 배지(60px)를 피한다.
+  - netlify.app에서 열리면 `html.netlify`를 붙여 하단 배지 자리를 비운다.
 - 캐시된 파일이 바뀔 때마다 `sw.js`의 `APP` 버전(`malsseum-app-vN`)을 올린다. 그래야 설치된 폰이 새 버전을 받는다.
 - 저장 방식은 "간단형: 각자 자기 폰에만 저장, 로그인 없음"(2026-12 사용자 선택). 나중에 계정 로그인(서버형)으로 바꿀 수 있다고 안내했다. 바꿀 때는 백업 파일로 옮기고, 그 전에 사진까지 담기는 백업을 만든다.
 
-## 배포 (사용자가 직접, 평소 방식 그대로)
-- 사용자가 다른 앱(나의 시간 등)에서 써 온 방식과 똑같이 한다: Claude가 `malsseum/` 폴더를 zip으로 보내고, 사용자가 압축을 풀어 넷리파이에 폴더를 끌어다 놓는다.
-  - 처음: app.netlify.com/drop (또는 Projects → Upload your project files)에 폴더 → Project configuration → Change project name.
-  - 업데이트: 그 프로젝트 → Deploys → 새 폴더를 끌어다 놓기.
-- 더 나은 방법으로 추천한 것: 넷리파이 → Add new project → Import from Git → GitHub → 이 저장소. `netlify.toml`이 `site/`를 올리라고 알려 주므로 설정 칸은 비워 둬도 된다. 연결되면 `main`에 푸시할 때마다 자동 배포되고 zip 업로드가 필요 없다. 사용자가 연결했는지는 대화에서 확인하고, 연결 뒤에는 zip 대신 푸시로 올린다.
-- `malsseum.netlify.app`은 남의 사이트다. 예시 주소를 줄 때는 "이미 다른 사람이 쓸 수 있다"고 꼭 말한다.
-- 다른 사이트(나의 시간 namun-sigan, 현황판)의 Deploys에 올리지 않게 매번 일러 준다. 이 샌드박스는 netlify.app에 접속하지 못하므로, 확인은 사용자 폰 화면 캡처로 받는다.
+## 배포 (Claude가 직접)
+- 사이트: **https://malsseum-walk.netlify.app** (넷리파이 사이트 id `c4d078a4-53de-4be6-94c0-3540dea033fd`, 2026-12-30 만듦).
+- 사용자가 넷리파이 개인 열쇠를 환경의 network secret(api.netlify.com)으로 넣어 두었다. `./deploy.sh`가 `site/`를 zip으로 묶어 넷리파이 API로 올린다(헤더에는 `proxy-injected`를 넣으면 프록시가 진짜 열쇠로 바꾼다).
+- 순서: 아티팩트 고치기 → `build.py` → `sw.js` 버전 올리기 → 커밋·푸시 → `./deploy.sh` → 실제 주소를 Playwright로 열어 확인. zip을 사용자에게 보낼 필요는 없다.
+- API로 새로 만든 사이트는 방문자 보호(sso_login)가 켜져 401이 났다. `PATCH /sites/{id} {"sso_login":false}`로 껐다. 새 사이트를 만들면 같은 확인을 한다.
+- 같은 넷리파이 계정에 나의 시간(namun-sigan), desk-compass가 있다. 건드리지 않는다.
+- `malsseum.netlify.app`, `malsseum-donghaeng.netlify.app`은 남의 사이트다.
 - GitHub(이 저장소)는 코드 보관용일 뿐이다. 주소에 아이디가 보이는 GitHub Pages는 쓰지 않는다.
 
 ## 사용자와 일하는 방식

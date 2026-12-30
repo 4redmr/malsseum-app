@@ -8,8 +8,8 @@ const MSG = {
 };
 
 function local(tz) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) };
 }
 
 export default async () => {
@@ -21,12 +21,16 @@ export default async () => {
   for (const { key } of blobs) {
     const s = await store.get(key, { type: 'json' });
     if (!s?.sub) continue;
+    // 2주 넘게 앱을 열지 않았으면 조용히 쉬어요
+    if (Date.now() - (s.updated || 0) > 14 * 864e5) continue;
     let L; try { L = local(s.tz); } catch { L = local('Asia/Seoul'); }
     let changed = false;
     for (const k of ['read', 'pray']) {
       const t = s[k]; if (!t) continue;
       const [h, m] = t.split(':').map(Number), d = L.min - (h * 60 + m);
-      const done = k === 'read' ? s.doneRead : s.donePray;
+      const done = k === 'read' ? s.doneRead : s.donePray, days = k === 'read' ? s.rd : s.pd;
+      // 평소 그 요일에 하던 때만 알려요 (띄엄띄엄 쓰면 띄엄띄엄)
+      if (Array.isArray(days) && !days.includes(L.wd)) continue;
       if (d < 0 || d >= 10 || s['sent_' + k] === L.day || done === L.day) continue;
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ ...MSG[k], tag: 'nu-' + k }), { TTL: 1800 });

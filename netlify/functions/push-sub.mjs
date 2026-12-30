@@ -21,6 +21,9 @@ export default async req => {
   }
   if (b.read !== undefined) { if (!validT(b.read)) return ok({ error: 'bad time' }, 400); n.read = b.read; }
   if (b.pray !== undefined) { if (!validT(b.pray)) return ok({ error: 'bad time' }, 400); n.pray = b.pray; }
+  const validW = w => Array.isArray(w) && w.length <= 7 && w.every(x => Number.isInteger(x) && x >= 0 && x <= 6);
+  if (b.rd !== undefined) { if (!validW(b.rd)) return ok({ error: 'bad days' }, 400); n.rd = b.rd; }
+  if (b.pd !== undefined) { if (!validW(b.pd)) return ok({ error: 'bad days' }, 400); n.pd = b.pd; }
   if (typeof b.tz === 'string' && b.tz.length < 60) n.tz = b.tz;
   if (!validDay(b.doneRead) || !validDay(b.donePray)) return ok({ error: 'bad day' }, 400);
   if (b.doneRead) n.doneRead = b.doneRead;

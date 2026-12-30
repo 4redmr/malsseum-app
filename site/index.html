@@ -181,7 +181,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .lgl{font-size:12px;line-height:1.4;color:var(--mut);display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.lgi{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}.lgd{flex:0 0 34px;font-weight:600;color:var(--ink)}.lgc{flex:1;min-width:0;color:var(--ink)}.lgc sup{font-size:9px;color:var(--wine2);font-weight:700}.lgc i{font-style:normal;color:var(--mut)}.lgn{flex:0 0 auto;font-variant-numeric:tabular-nums}.lgm{font-size:12px;background:none;border:0;padding:6px 0;cursor:pointer}
 #shS{position:fixed;inset:0;z-index:998;background:rgba(20,4,10,.6);display:flex;align-items:flex-end;justify-content:center}#shS[hidden]{display:none}.shbox{background:var(--card,#fff);color:var(--ink);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.shpv{max-height:52vh;overflow:auto;border-radius:10px;background:#2a0612;text-align:center}.shpv img{width:100%;display:block}
 html,body{overflow-x:clip;overscroll-behavior-x:none}main{overflow-x:clip}main.swl,main.swr{animation:swf .22s ease}@keyframes swf{from{opacity:.5}to{opacity:1}}
-.rcs{margin-top:10px}
+.rcs{margin-top:10px}.rcp{font-size:12px;opacity:.85;margin:-2px 0 8px}.rech{font-size:12px;color:var(--mut);margin:8px 0 0}.rech b{color:var(--ink)}.chip.rec{box-shadow:0 0 0 2px var(--gold) inset}
 .prt{margin-bottom:6px}.prgo{width:100%;min-height:54px;font-size:18px;margin-top:12px}.prs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.prs div{padding:10px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:2px}.prs span{font-size:12px;color:var(--mut)}.prs b{font-size:19px}.prs small{font-size:11px;color:var(--mut)}
 #pray[hidden],#pray [hidden]{display:none!important}
 #pray{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 30%,#3a0c1c,#14040a 75%);color:#f6ead2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -1183,7 +1183,10 @@ function recHtml(I){const R=recom(I);if(!R)return'';
   const left=R.list.filter(x=>!x.on).length;
   return `<div class="rcs" data-rcs="${I.id}"><div class="rcw">${all.map(circ).join('')}${!recOpen[I.id]&&R.extra.length?`<button class="rc more" data-rcmore="${I.id}" aria-label="다음 장 더 보기">+${R.extra.length>=40?'더':R.extra.length}</button>`:''}</div>
    <div class="rcm">${R.soon?`${fmt(I.start)}부터 시작해요`:left?`✓ ${R.readN}장 읽음 · 오늘 ${R.quota}장 중 ${left}장 남았어요. 못 읽은 장은 내일 추천으로 넘어가요`:`오늘 분량 완료 👏${R.readN>R.quota?` (${R.readN}장 읽음)`:''} · 더 읽으면 다음 날 분량이 줄어요`}</div>
+   ${(P=>P?`<div class="rcp">최근 하루 평균 ${P.pace.toFixed(1).replace('.0','')}장 · 이대로면 <b>${fmt(P.eta)}</b> 완독${P.end?(P.eta<P.end?' (목표보다 '+diffD(P.eta,P.end)+'일 빨라요)':P.eta>P.end?' (목표보다 '+diffD(P.end,P.eta)+'일 늦어요)':''):''}</div>`:'')(R.soon?null:paceOf(I))}
    ${!R.soon&&left?`<button class="btn gold rcall" data-rcall="${I.id}">오늘 분량 다 읽었어요</button>`:''}</div>`}
+function paceOf(I){const t=today(),dn=plDone(I.p,I.start),seq=I.days.flat(),span=Math.min(14,Math.max(1,diffD(I.start,t)+1)),from=addD(t,-span+1);if(diffD(I.start,t)<2)return null;
+  let n=0,left=0;for(const[b,c]of seq){const d=dn(b,c);if(!d)left++;else if(d>=from)n++}const pace=n/span;if(!pace||!left)return null;return{pace,eta:addD(t,Math.ceil(left/pace)-1),end:I.end}}
 function recTap(id,k){const I=PI(id),R=recom(I);if(!R||R.soon)return;const all=[...R.list,...(recOpen[id]?R.extra:[])],x=all[k];if(!x)return;const pid=plId(id,I.p);
   if(x.on){const offs=all.slice(k).filter(y=>y.on).map(y=>y.ch);recPop(pid,offs);toast(`${offs.length}장 체크를 풀었어요`)}
   else{const ons=all.slice(0,k+1).filter(y=>!y.on).map(y=>y.ch);recAdd(pid,ons);toast(ons.length>1?`${label(ons)} · ${ons.length}장을 체크했어요`:`${label(ons)} 체크했어요`,()=>recPop(pid,ons))}}
@@ -1237,6 +1240,12 @@ function stats(){
 const VIEWS=['home','together','plan','bible','notes','worship','library','memory','prayer','quiz','ask','data'];
 let view='home';
 const GROUPS={read:[['home','오늘'],['plan','읽기표'],['bible','66권']],more:[['quiz','퀴즈'],['data','설정·백업']]};
+const USEK='malsseum-use-v1',useGet=()=>{try{return JSON.parse(localStorage.getItem(USEK))||{}}catch(e){return{}}};
+const blkNow=()=>{const h=new Date().getHours();return HRS.findIndex(x=>h>=x[1]&&h<x[2])};
+function useMark(v){try{const U=useGet(),b=blkNow();U[v]=U[v]||{};U[v][b]=(U[v][b]||0)+1;localStorage.setItem(USEK,JSON.stringify(U))}catch(e){}}
+function smartOpen(){if(location.hash)return;const U=useGet(),b=blkNow();let tot=0,best='',bn=0;for(const v in U){const n=U[v][b]||0;tot+=n;if(n>bn){bn=n;best=v}}
+  if(best&&best!=='home'&&VIEWS.includes(best)&&tot>=6&&bn/tot>=.5)history.replaceState(null,'','#'+best)}
+let useLast='';
 function route(){
   const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'home';
   $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
@@ -1245,6 +1254,7 @@ function route(){
   $$('#nav a').forEach(a=>a.toggleAttribute('aria-current',g?a.dataset.g===g:a.getAttribute('href')==='#'+view));
   const sn=$('#subnav');sn.hidden=!g;if(g)sn.innerHTML=GROUPS[g].map(([v,n])=>'<a href="#'+v+'"'+(v===view?' aria-current="page"':'')+'>'+n+'</a>').join('');
   const a=$('#nav a[aria-current]');if(a){const n=$('#nav');n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}
+  if(view!==useLast){useLast=view;useMark(view)}
   renderView(true);
 }
 addEventListener('hashchange',()=>{pinBarI++;route();scrollTo(0,0)});
@@ -1276,7 +1286,8 @@ function readLog(){const by={};
   return out.reverse()}
 function rHabit(){const S=stats(),wd=[0,0,0,0,0,0,0];for(const d in S.byDate)wd[pd(d).getDay()]+=S.byDate[d];
   const hv=HRS.map(()=>0);let any=0;for(const{d}of items('lg_'))for(const h in d.h||{}){const v=d.h[h];any+=v;const k=HRS.findIndex(x=>+h>=x[1]&&+h<x[2]);if(k>=0)hv[k]+=v}
-  $('#hHabit').innerHTML=`<div class="mut sm">요일별 (장)</div>${barsH([...WD],wd,'')}<div class="mut sm" style="margin-top:14px">시간대별 (장)</div>${any?barsH(HRS.map(x=>x[0]),hv,''):'<p class="mut sm">오늘부터 체크한 시간이 쌓여요.</p>'}`}
+  const wi=wd.indexOf(Math.max(...wd)),hi=hv.indexOf(Math.max(...hv)),tw=wd.reduce((a,b)=>a+b,0);
+  $('#hHabit').innerHTML=(tw>=10?`<p class="rech" style="margin:0 0 4px">주로 <b>${WD[wi]}요일</b>${any>=10?`, <b>${HRS[hi][0]}</b>`:''}에 읽으세요</p>`:'')+`<div class="mut sm">요일별 (장)</div>${barsH([...WD],wd,'')}<div class="mut sm" style="margin-top:14px">시간대별 (장)</div>${any?barsH(HRS.map(x=>x[0]),hv,''):'<p class="mut sm">오늘부터 체크한 시간이 쌓여요.</p>'}`}
 function rYear(L){const by={};for(const x of L)by[x.d.slice(0,4)]=(by[x.d.slice(0,4)]||0)+x.m.length;const ys=Object.keys(by).sort();let cum=0;
   $('#hYear').innerHTML=ys.map((y,i)=>{cum+=by[y];return i===0?`<b>1년 기록</b> (${y}) ${by[y]}장`:`<b>${i+1}년 누적</b> (${ys[0]}–${y}) ${cum}장 <span>· ${y}년 ${by[y]}장</span>`}).join('<br>')}
 function rLog(){const L=readLog(),el=$('#hLog');if(!el)return;rYear(L);rHabit();
@@ -1734,10 +1745,11 @@ $('#wTabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');i
 function rSongs(){setTimeout(scanQ,300);
   const all=songs(),tags=[...new Set(all.flatMap(x=>x.d.tags||[]))];
   const lowN=all.filter(({d})=>qLow(d).length).length;if(sgTag==='lowq'&&!lowN)sgTag='all';
-  $('#sgTags').innerHTML=[['all',`전체 ${all.length}`],...(lowN?[['lowq',`⚠ 화질 확인 ${lowN}`]]:[]),['today','오늘 넣은 곡'],['fav','즐겨찾기'],...tags.map(t=>[t,'#'+t])].map(([k,n])=>`<button class="chip" data-tg="${esc(k)}" aria-pressed="${k===sgTag}">${esc(n)}</button>`).join('');
+  const use={};for(const{d}of items('ct_'))for(const x of d.songs||[])use[x.sid]=(use[x.sid]||0)+1;const hot=all.filter(x=>(use[x.id]||0)>=2).sort((a,b)=>use[b.id]-use[a.id]).slice(0,24);if(sgTag==='hot'&&!hot.length)sgTag='all';
+  $('#sgTags').innerHTML=[['all',`전체 ${all.length}`],...(hot.length?[['hot',`자주 쓰는 곡 ${hot.length}`]]:[]),...(lowN?[['lowq',`⚠ 화질 확인 ${lowN}`]]:[]),['today','오늘 넣은 곡'],['fav','즐겨찾기'],...tags.map(t=>[t,'#'+t])].map(([k,n])=>`<button class="chip" data-tg="${esc(k)}" aria-pressed="${k===sgTag}">${esc(n)}</button>`).join('');
   const q=sgQ.toLowerCase();
   const td=new Date().toDateString();
-  const list=all.filter(({d})=>(sgTag==='all'||(sgTag==='lowq'?qLow(d).length:sgTag==='today'?new Date(d.created||0).toDateString()===td:sgTag==='fav'?d.fav:(d.tags||[]).includes(sgTag)))&&(!q||[d.title,d.artist,d.lyrics,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const list=sgTag==='hot'?hot.filter(({d})=>!q||[d.title,d.artist,d.lyrics].join(' ').toLowerCase().includes(q)):all.filter(({d})=>(sgTag==='all'||(sgTag==='lowq'?qLow(d).length:sgTag==='today'?new Date(d.created||0).toDateString()===td:sgTag==='fav'?d.fav:(d.tags||[]).includes(sgTag)))&&(!q||[d.title,d.artist,d.lyrics,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   const big=!!ST().sgBig;$('#sgList').classList.toggle('cmp',!big);
   $('#sgTags').insertAdjacentHTML('beforeend',`<button class="chip" id="sgView" style="margin-left:auto">${big?'작게 보기':'크게 보기'}</button>`);
   if(!big){$('#sgList').innerHTML=list.length?list.map(({id,d})=>{const yt=(d.yt||[]).filter(x=>isYt(x.url)),sc=(d.scores||[]).filter(blobUrl),q=sc[0]&&qOf(blobUrl(sc[0]));
@@ -2244,7 +2256,9 @@ function prStatsHtml(){const L=prSess();if(!L.length)return '<p class="mut sm" s
   return `<div class="prs"><div><span>오늘</span><b>${f(td)}</b></div><div><span>이번 주</span><b>${f(week)}</b></div><div><span>누적</span><b>${f(tot)}</b><small>${L.length}번</small></div><div><span>평균</span><b>${mn(tot/L.length)}분</b></div><div><span>연속</span><b>${st}일</b></div><div><span>목표 채움</span><b>${L.filter(x=>x.goal&&x.sec>=x.goal*60).length}번</b></div></div>
    <div class="mut sm" style="margin-top:12px">요일별 (분)</div>${barsH([...WD],wd.map(mn),'')}<div class="mut sm" style="margin-top:12px">시간대별 (분)</div>${barsH(HRS.map(x=>x[0]),hv.map(mn),'')}
    <div class="mut sm" style="margin-top:12px">최근 기도</div><div class="lgl" style="grid-template-columns:1fr">${L.sort((a,b)=>b.at-a.at).slice(0,5).map(x=>`<div class="lgi"><span class="lgd" style="flex-basis:70px">${fmtS(ds(new Date(x.at)))}</span><span class="lgc">${fmtT(x.at)} · ${mn(x.sec)}분${x.goal&&x.sec>=x.goal*60?' ✓':''}</span><span class="lgn">목표 ${x.goal}분</span></div>`).join('')}</div>`}
-function rPrTimer(){const g=ST().prGoal||10;$('#prGoal').innerHTML=PRG.map(m=>`<button class="chip" data-prg="${m}" aria-pressed="${m===g}">${m}분</button>`).join('')+(PRG.includes(g)?'':`<button class="chip" aria-pressed="true">${g}분</button>`)+`<button class="chip" data-prg="x">직접</button>`;$('#prStats').innerHTML=prStatsHtml()}
+function prRec(){const L=prSess().sort((a,b)=>b.at-a.at).slice(0,8);if(L.length<4)return null;const g=ST().prGoal||10,avg=L.reduce((a,x)=>a+x.sec,0)/L.length/60,met=L.filter(x=>x.sec>=(x.goal||g)*60).length/L.length;
+  let r=null;if(met>=.8&&avg>=g+3)r=PRG.find(m=>m>g&&m<=Math.max(g+5,Math.round(avg)))||Math.round(avg);else if(met<.4)r=[...PRG].reverse().find(m=>m<=Math.max(5,avg))||5;return r&&r!==g?{r,avg:Math.round(avg)}:null}
+function rPrTimer(){const g=ST().prGoal||10,R=prRec();$('#prGoal').innerHTML=PRG.map(m=>`<button class="chip${R&&R.r===m?' rec':''}" data-prg="${m}" aria-pressed="${m===g}">${m}분</button>`).join('')+(PRG.includes(g)?'':`<button class="chip" aria-pressed="true">${g}분</button>`)+`<button class="chip" data-prg="x">직접</button>`+(R?`<p class="rech">최근 평균 ${R.avg}분 기도하셨어요 · <b>${R.r}분</b>을 추천해요</p>`:'');$('#prStats').innerHTML=prStatsHtml()}
 $('#prGoal').addEventListener('click',e=>{const b=e.target.closest('[data-prg]');if(!b)return;let v=b.dataset.prg;if(v==='x'){v=prompt('최소 목표 시간 (분)',ST().prGoal||10);if(!v)return}v=Math.max(1,Math.min(600,Math.round(+v)||10));setST({prGoal:v})});
 async function prLock(){try{prWL=await navigator.wakeLock?.request('screen')}catch(e){}}
 function prShow(){const P=ST().prayOn;if(!P){$('#pray').hidden=true;document.body.classList.remove('praying');clearInterval(prT);return}
@@ -2395,7 +2409,7 @@ addEventListener('claude:export',e=>{
 });
 
 /* ---------- boot ---------- */
-route();
+smartOpen();route();
 (async()=>{
   const [db,user]=await Promise.all([use('db'),use('user')]);
   if(db&&user){

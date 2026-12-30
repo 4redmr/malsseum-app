@@ -131,6 +131,8 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 .shelfcap{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#e5c6d1;margin:6px 0 14px}
 
 .verse{font-family:"Gowun Batang",serif;font-size:clamp(20px,2.6vw,26px);line-height:1.6;margin:8px 0 12px}
+.cal{margin-top:6px}.calh,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.calh span{text-align:center;font-size:11px;color:var(--mut)}.calh span:first-child{color:#b5473a}.calg i{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:36px;border-radius:7px;background:var(--line);font-style:normal;line-height:1.1}.calg s{text-decoration:none;font-size:10px;color:var(--mut)}.calg b{font-size:11px;color:#2a1a08;min-height:12px}.calg i[data-l="1"]{background:color-mix(in srgb,var(--gold) 40%,var(--line))}.calg i[data-l="2"]{background:color-mix(in srgb,var(--gold) 70%,var(--line))}.calg i[data-l="3"]{background:var(--gold)}.calg i.t{outline:2px solid var(--wine2)}.calg i.f{opacity:.35}
+.shelfcap.top{margin:14px 0 6px}
 .heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px}
 .heat i{border-radius:3px;background:var(--line)}
 .heat i[data-l="1"]{background:color-mix(in srgb,var(--gold) 40%,var(--line))}
@@ -391,10 +393,10 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
         </div>
       </div>
       <div class="shelfwrap" id="shelves">
+        <div class="shelfcap top"><span>구약 39권</span><span>책을 누르면 장별 체크로 이동해요</span></div>
         <div class="scroll"><div class="shelf" id="shO"></div></div>
-        <div class="shelfcap"><span>구약 39권</span><span>책을 누르면 장별 체크로 이동해요</span></div>
+        <div class="shelfcap top"><span>신약 27권</span><span>금색이 읽은 만큼 차올라요</span></div>
         <div class="scroll"><div class="shelf" id="shN"></div></div>
-        <div class="shelfcap"><span>신약 27권</span><span>금색이 읽은 만큼 차올라요</span></div>
       </div>
     </div>
   </div>
@@ -416,8 +418,8 @@ details>summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
         <div class="card" id="hBooks"></div>
       </div>
       <div>
-        <h3>최근 12주 읽은 기록</h3>
-        <div class="scroll"><div class="heat" id="heat"></div></div>
+        <h3>최근 읽은 달력</h3>
+        <div class="cal" id="heat"></div>
         <p class="mut sm" style="margin-top:8px" id="heatCap"></p>
         <h3 style="margin-top:20px">구약 · 신약</h3>
         <div class="tbars" id="tbars"></div>
@@ -1179,7 +1181,7 @@ function migrate(){migRec();
 /* ---------- stats ---------- */
 function stats(){
   let n=0,ot=0,nt=0,fin=0;const byDate={};
-  for(const B of BOOKS){const c=readMap(B),k=Object.keys(c).length;n+=k;B.nt?nt+=k:ot+=k;if(k>=B.ch)fin++;for(const x in c)for(const d of histOf(B,x))byDate[d]=(byDate[d]||0)+1}
+  for(const B of BOOKS){const c=readMap(B),k=Object.keys(c).length;n+=k;B.nt?nt+=k:ot+=k;if(k>=B.ch)fin++;for(const x in {...c,...(D['r_'+B.id]?.h||{})})for(const d of histOf(B,x))byDate[d]=(byDate[d]||0)+1}
   for(const{d}of items('pl_'))for(const k in d.rc||{})for(const x of d.rc[k])byDate[x]=(byDate[x]||0)+1;
   const act=new Set(Object.keys(byDate));
   for(const{d}of items('pl_'))for(const v of Object.values(d.done||{}))act.add(v);
@@ -1226,6 +1228,8 @@ function rLog(){const L=readLog(),el=$('#hLog');if(!el)return;
   const part=arr=>{const g=[];for(const x of arr){const l=g[g.length-1];if(l&&l.n===x[2])l.c.push([x[0],x[1]]);else g.push({n:x[2],c:[[x[0],x[1]]]})}return g.map(o=>esc(label(o.c).replace(/ (?=\d)/g,''))+(o.n>1?`<sup>${o.n}독</sup>`:'')).join(' · ')};
   el.innerHTML=`<div class="lgl">${L.slice(0,logN).map(x=>{const sv=Object.entries(x.s);return `<div class="lgi"><span class="lgd">${x.d.slice(5).replace('-','.').replace(/^0/,'')}</span><span class="lgc">${x.m.length?part(x.m):''}${sv.map(([k,v])=>` <i>(${esc(k)} ${part(v)})</i>`).join('')}</span><span class="lgn">${x.m.length}장·${x.cum}</span></div>`}).join('')}</div>${L.length>logN?`<button class="lnk lgm" id="logMore">더 보기</button>`:''}`}
 $('#hLog').addEventListener('click',e=>{if(e.target.id==='logMore'){logN+=20;rLog()}});
+let calAll=false;
+$('#heat').addEventListener('click',e=>{if(e.target.id==='calMore'){calAll=!calAll;rHome()}});
 function rHome(){rTmHome();rLog();
   const S=stats(),ps=plans().map(x=>PI(x.id));
   let h;
@@ -1241,9 +1245,11 @@ function rHome(){rTmHome();rLog();
   $('#shN').innerHTML=BOOKS.slice(39).map(sp).join('');
   const v=verseOfDay();$('#vText').textContent=v[1];$('#vRef').textContent=v[0];
   const t=today(),end=addD(t,6-pd(t).getDay()),st=addD(end,-83);let cells='',tot=0,days=0;
-  for(let i=0;i<84;i++){const d=addD(st,i),c=S.byDate[d]||0,a=S.act.has(d);if(d<=t){tot+=c;if(a)days++}
-    const l=d>t?0:c>=6?3:c>=3?2:(c>0||a)?1:0;cells+=`<i data-l="${l}" class="${d===t?'t':''}" title="${fmt(d)} · ${c}장"${d>t?' style="opacity:.35"':''}></i>`}
-  $('#heat').innerHTML=cells;
+  for(let i=0;i<84;i++){const d=addD(st,i),c=S.byDate[d]||0,a=S.act.has(d);if(d<=t){tot+=c;if(a)days++}}
+  const wk=calAll?12:5,cs=addD(end,-wk*7+1);
+  for(let i=0;i<wk*7;i++){const d=addD(cs,i),c=S.byDate[d]||0,a=S.act.has(d),dd=pd(d).getDate(),fut=d>t;
+    const l=fut?0:c>=6?3:c>=3?2:(c>0||a)?1:0;cells+=`<i data-l="${l}" class="${d===t?'t':''}${fut?' f':''}" title="${fmt(d)} · ${c}장"><s>${dd===1||i===0?(pd(d).getMonth()+1)+'/':''}${dd}</s><b>${fut?'':c?c+'장':a?'✓':''}</b></i>`}
+  $('#heat').innerHTML='<div class="calh">'+['일','월','화','수','목','금','토'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="calg">'+cells+`</div><button class="lnk lgm" id="calMore">${calAll?'최근 5주만 보기':'12주 모두 보기'}</button>`;
   $('#heatCap').textContent=`최근 12주 동안 ${days}일 읽었고, 성경 ${tot}장을 체크했어요.`+(S.pace?` 하루 평균 ${S.pace.toFixed(1)}장 (최근 30일).`:'');
   $('#tbars').innerHTML=[['구약',S.ot,OTN],['신약',S.nt,NTN],['전체',S.n,TOTAL]].map(([a,b,c])=>`<div><span>${a}</span><div class="bar"><i style="width:${b/c*100}%"></i></div><b>${Math.round(b/c*100)}%</b></div>`).join('');
   const rb=items('bk_').filter(x=>x.d.status==='reading').slice(0,4);

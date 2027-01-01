@@ -1,5 +1,5 @@
 // 말씀 동행 — 오프라인으로도 열리고, 넣은 사진을 이 기기에서 꺼내 줘요
-const APP='malsseum-app-v36', BL='malsseum-blobs';
+const APP='malsseum-app-v37', BL='malsseum-blobs';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192-lamp.png','icon-512-lamp.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==APP&&k!==BL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

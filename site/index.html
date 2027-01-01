@@ -1115,9 +1115,15 @@ let tT,undoFn=null;
 function toast(msg,undo){$('#tMsg').textContent=msg;undoFn=undo||null;$('#tUndo').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tT);tT=setTimeout(()=>{$('#toast').style.display='none'},undo?6000:2600)}
 $('#tUndo').addEventListener('click',()=>{undoFn&&undoFn();$('#toast').style.display='none'});
 function delWithUndo(id,msg){const old=D[id];del(id);toast(msg||'삭제했어요',()=>put(id,old))}
-function lightbox(u){if(!safeUrl(u))return;$('#lbImg').src=u;$('#lb').style.display='grid'}
-$('#lb').addEventListener('click',()=>{$('#lb').style.display='none'});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').style.display='none'});
+/* back button closes popups first */
+const OVS={lb:{open:()=>$('#lb').style.display==='grid',close:()=>{$('#lb').style.display='none'}},shS:{open:()=>!$('#shS').hidden,close:()=>{$('#shS').hidden=true}}};
+let ovDepth=0;
+function ovOpened(){ovDepth++;history.pushState({ov:ovDepth},'',location.href)}
+function ovClose(k){if(!OVS[k].open())return;OVS[k].close();if(ovDepth>0&&history.state?.ov){ovDepth--;history.back()}}
+addEventListener('popstate',()=>{const k=Object.keys(OVS).reverse().find(k=>OVS[k].open());if(k){OVS[k].close()}ovDepth=Math.max(0,history.state?.ov||0)});
+function lightbox(u){if(!safeUrl(u))return;$('#lbImg').src=u;const was=OVS.lb.open();$('#lb').style.display='grid';if(!was)ovOpened()}
+$('#lb').addEventListener('click',()=>ovClose('lb'));
+addEventListener('keydown',e=>{if(e.key==='Escape')ovClose('lb')});
 document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]');if(im)lightbox(im.getAttribute('src'))});
 
 /* ---------- photos ---------- */
@@ -1661,9 +1667,9 @@ async function shCard(o){const all=[o.kind,o.title,o.sub,o.text,o.date,'말씀 �
   x.font=bodyF(fs);x.fillStyle='#f6ead2';for(const l of lines){x.fillText(l,P,y);y+=fs*1.7}
   x.font='26px "Gowun Batang",serif';x.fillStyle='rgba(240,215,160,.8)';x.fillText(o.date||'',P,H-P+10);x.textAlign='right';x.fillText('말씀 동행',W-P,H-P+10);x.textAlign='left';
   return new Promise(r=>cv.toBlob(r,'image/png'))}
-async function openShare(o){shCur=o;$('#shS').hidden=false;$('#shImg').removeAttribute('src');o.blob=await shCard(o);$('#shImg').src=URL.createObjectURL(o.blob)}
+async function openShare(o){shCur=o;const was=OVS.shS.open();$('#shS').hidden=false;if(!was)ovOpened();$('#shImg').removeAttribute('src');o.blob=await shCard(o);$('#shImg').src=URL.createObjectURL(o.blob)}
 const shTxt=o=>[o.kind&&o.date?o.kind+' · '+o.date:o.kind,o.title,o.sub,'',o.text].filter((v,i)=>v||i===3).join('\n').replace(/\n{3,}/g,'\n\n');
-$('#shS').addEventListener('click',async e=>{const o=shCur;if(e.target.id==='shX'||e.target.id==='shS'){$('#shS').hidden=true;return}if(!o)return;
+$('#shS').addEventListener('click',async e=>{const o=shCur;if(e.target.id==='shX'||e.target.id==='shS'){ovClose('shS');return}if(!o)return;
   if(e.target.id==='shTxtB'){const t=shTxt(o);if(navigator.share){try{await navigator.share({text:t});return}catch(err){if(err.name==='AbortError')return}}copy(t,'글을 복사했어요. 원하는 곳에 붙여 넣으세요')}
   if(e.target.id==='shImgB'){if(!o.blob)return toast('이미지를 만드는 중이에요');const name=`말씀동행_${(o.kind||'공유')}_${today()}.png`,file=new File([o.blob],name,{type:'image/png'});
     if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(err){if(err.name==='AbortError')return}}
